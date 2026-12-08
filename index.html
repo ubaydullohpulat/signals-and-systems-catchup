@@ -481,7 +481,7 @@ footer{color:var(--mut);font-size:15px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
 <script>try{renderMathInElement(document.querySelector('main'),{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})}catch(e){console.error(e)}</script>
-<footer class="band"><div class="wrap">Built from the course slides (IUT Fall 2026). No slides for week 8 were in the set. Animations pause when off screen and stop if your system asks for reduced motion. This page counts anonymous visits (no cookies, no personal data). Source and issues: <a href="https://github.com/ubaydullohpulat/signals-and-systems-catchup" style="color:var(--blue)">github.com/ubaydullohpulat/signals-and-systems-catchup</a>.</div></footer>
+<footer class="band"><div class="wrap">Built from the course slides (IUT Fall 2026). No slides for week 8 were in the set. Animations pause when off screen and stop if your system asks for reduced motion. This page counts anonymous visits and reading time (no cookies, no personal data). Source and issues: <a href="https://github.com/ubaydullohpulat/signals-and-systems-catchup" style="color:var(--blue)">github.com/ubaydullohpulat/signals-and-systems-catchup</a>.</div></footer>
 
 <script>
 {
@@ -819,6 +819,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('.term');if(!b)re
  const m=b.dataset.m;it.mode=it.mode===m?null:m;it.t0=performance.now();tp.querySelectorAll('.term').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.m===it.mode)));
  const r=cv.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight-80)cv.closest('.fig').scrollIntoView({block:'center',behavior:reduce?'auto':'smooth'});if(reduce)requestAnimationFrame(frame);});
 }
+</script>
+<script>
+{const sent=new Set(),ev=(p,t)=>{if(sent.has(p))return;sent.add(p);try{window.goatcounter&&goatcounter.count&&goatcounter.count({path:p,title:t,event:true});}catch(e){}};
+let act=0,last=Date.now();const marks=[1,2,5,10,20,30,60];
+['scroll','click','keydown','touchstart','mousemove'].forEach(n=>addEventListener(n,()=>{last=Date.now();},{passive:true}));
+setInterval(()=>{if(document.visibilityState==='visible'&&Date.now()-last<120000){act+=5;for(const m of marks)if(act>=m*60)ev('time-'+String(m).padStart(2,'0')+'min','Active for '+m+' min');}},5000);
+const seen={};const wio=new IntersectionObserver(es=>{for(const e of es)seen[e.target.id]=e.isIntersecting?Date.now():(seen[e.target.id]=null);},{threshold:.25});
+document.querySelectorAll('section.wk,section.gl').forEach(s=>wio.observe(s));
+const wt={};setInterval(()=>{if(document.visibilityState!=='visible')return;for(const id in seen)if(seen[id]){wt[id]=(wt[id]||0)+2;if(wt[id]>=20)ev('read-'+id,'Read '+id);}},2000);
+document.querySelectorAll('.tp>details').forEach(d=>d.addEventListener('toggle',()=>{if(d.open){const h=d.closest('.tp').querySelector('h3');ev('workit-'+(h?h.textContent:'x').toLowerCase().replace(/[^a-z0-9]+/g,'-'),'Opened Work it out: '+(h?h.textContent:''));}}));
+document.addEventListener('click',e=>{const b=e.target.closest('.term');if(!b)return;const cv=b.closest('.tp').querySelector('canvas');ev('tap-'+(cv?cv.dataset.a:'x')+'-'+b.dataset.m,'Tapped: '+b.textContent.slice(0,60));});}
 </script>
 <script data-goatcounter="https://sas-catchup.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
