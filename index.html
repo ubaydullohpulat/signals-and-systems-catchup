@@ -822,9 +822,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('.term');if(!b)re
 </script>
 <script>
 {const sent=new Set(),ev=(p,t)=>{if(sent.has(p))return;sent.add(p);try{window.goatcounter&&goatcounter.count&&goatcounter.count({path:p,title:t,event:true});}catch(e){}};
-let act=0,last=Date.now();const marks=[1,2,5,10,20,30,60];
+let act=0,last=Date.now();
 ['scroll','click','keydown','touchstart','mousemove'].forEach(n=>addEventListener(n,()=>{last=Date.now();},{passive:true}));
-setInterval(()=>{if(document.visibilityState==='visible'&&Date.now()-last<120000){act+=5;for(const m of marks)if(act>=m*60)ev('time-'+String(m).padStart(2,'0')+'min','Active for '+m+' min');}},5000);
+setInterval(()=>{if(document.visibilityState==='visible'&&Date.now()-last<120000)act+=5;},5000);
+const bands=[[30,'1-under-30s','under 30 seconds'],[60,'2-30s-1min','30 s to 1 min'],[120,'3-1-2min','1 to 2 min'],[300,'4-2-5min','2 to 5 min'],[600,'5-5-10min','5 to 10 min'],[1200,'6-10-20min','10 to 20 min'],[1800,'7-20-30min','20 to 30 min'],[3600,'8-30-60min','30 to 60 min'],[1e9,'9-over-60min','over 60 min']];
+let banded=false;const sendBand=()=>{if(banded)return;banded=true;const b=bands.find(x=>act<x[0]);ev('length-'+b[1],'Visit length: '+b[2]);};
+addEventListener('pagehide',sendBand);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')sendBand();});
 const seen={};const wio=new IntersectionObserver(es=>{for(const e of es)seen[e.target.id]=e.isIntersecting?Date.now():(seen[e.target.id]=null);},{threshold:.25});
 document.querySelectorAll('section.wk,section.gl').forEach(s=>wio.observe(s));
 const wt={};setInterval(()=>{if(document.visibilityState!=='visible')return;for(const id in seen)if(seen[id]){wt[id]=(wt[id]||0)+2;if(wt[id]>=20)ev('read-'+id,'Read '+id);}},2000);
