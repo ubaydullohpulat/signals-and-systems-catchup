@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Signals and Systems Catch-up</title>
+<meta name="claude:search" content="An interactive week-by-week catch-up guide for a Signals and Systems university course, with a small looping animation, a plain-English explanation, rendered formulas and a step-by-step worked calculation for every topic. Covers signals, systems, convolution, Fourier series, Fourier transform, DFT, leakage and windowing, FIR filters and wireless modulation. Looks like a lab notebook on graph paper with red and blue ink plots.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study, calm and clear
+   IDEA a lab notebook on graph paper where each topic is a plotted, moving figure
+   PICTURE a Fourier epicycle machine drawing a square wave, then one live plot per topic
+   COLOUR white ground, ink #10131a, carmine #c1121f for the signal, prussian #0b4f8a for the system
+   TYPE Literata display + Literata text, formulas in a system monospace
+   LAYOUT title across the top, epicycle band beneath; then weeks, each topic = plot beside text, stacked on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e7e9ee);--mut:light-dark(#5a6070,#9aa1b0);--red:light-dark(#c1121f,#ff5c62);--blue:light-dark(#0b4f8a,#6aaaf0);--rule:light-dark(#d9dde6,#2a303b);--grid:light-dark(#eef1f6,#171c24);--tint:light-dark(#f4f6fa,#151a22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Literata,Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-weight:600;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.fig{position:relative;min-height:260px;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;border:1px solid var(--rule);border-radius:6px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+code,.f{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px}
+html{scroll-padding-top:64px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top h1{font-size:clamp(34px,5vw,52px)}
+.top p{max-width:66ch;margin:14px 0 0;color:var(--mut)}
+.hero{min-height:300px;margin-top:22px}
+</style>
+<header class="band top"><div class="wrap">
+<h1>Signals and Systems, week by week</h1>
+<p>Every topic has three parts. First a moving picture and an explanation in everyday words, no background needed. Then the formula, with each symbol explained. Then "Work it out": a calculation broken into small steps that you can follow with basic algebra and calculus. <b>Tap any blue ▶ phrase</b> and the animation beside it switches to show just that idea; tap it again to go back to the whole picture. The machine below is the whole course in one image: spinning circles (complex exponentials) adding up to a square wave.</p>
+<div class="fig hero"><canvas data-a="hero"></canvas></div>
+</div></header>
+
+<style>
+nav{border-block:1px solid var(--rule);background:var(--bg);z-index:5}
+nav .scroll{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);max-width:1240px;margin:0 auto}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:6px;font-size:15px}
+nav a:hover,nav a:focus-visible{background:var(--tint);outline:2px solid var(--blue)}
+@media(min-width:900px){nav{position:sticky;top:0}}
+section.wk{border-top:1px solid var(--rule)}
+.wh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:20px}
+.wh h2{font-size:clamp(28px,3.4vw,38px)}
+.wh span{color:var(--mut);font-size:15px}
+.tp{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px 32px;align-items:stretch;padding:18px 0}
+.tp+.tp{border-top:1px dashed var(--rule)}
+.tp h3{font-size:22px;margin-bottom:8px}
+.tp p{margin:0 0 10px;max-width:68ch}
+.tp .f{display:block;background:var(--tint);border-left:3px solid var(--blue);padding:8px 12px;border-radius:4px;margin:10px 0;overflow-wrap:anywhere;line-height:1.55}
+.tp .w{font-size:15px;color:var(--mut)}
+.tp .w b{color:var(--red);font-weight:600}
+.tp .fm{background:var(--tint);border-left:3px solid var(--blue);padding:4px 14px;border-radius:4px;margin:12px 0 6px;overflow-x:auto;overflow-y:hidden}
+.tp .fm .katex-display{margin:.6em 0}
+.tp .sym{font-size:15px;color:var(--mut)}
+.tp>details{grid-column:1/-1;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+.tp>details summary{cursor:pointer;padding:12px 16px;font-weight:600;color:var(--blue);min-height:44px}
+.tp>details summary:focus-visible{outline:2px solid var(--blue)}
+.tp>details ol{margin:0;padding:4px 20px 14px 40px;max-width:80ch}
+.tp>details li{margin:6px 0}
+.tp>details li .katex-display{overflow-x:auto;overflow-y:hidden;margin:.5em 0}
+.katex{font-size:1.06em}
+.term{font:inherit;color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,transparent);border:0;border-bottom:2px dotted var(--blue);border-radius:3px;padding:1px 4px;margin:0;cursor:pointer;text-align:inherit;line-height:inherit;display:inline}
+.term::before{content:"▶ ";font-size:.7em;vertical-align:.1em}
+.term:hover{background:color-mix(in srgb,var(--blue) 20%,transparent)}
+.term:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.term[aria-pressed=true]{background:var(--blue);color:var(--bg);border-bottom-color:var(--blue)}
+.term[aria-pressed=true]::before{content:"■ "}
+.cheat{background:var(--tint);border-radius:6px;padding:14px 18px;margin-top:10px}
+.cheat h3{font-size:19px;margin-bottom:6px}
+.cheat ul{margin:0;padding-left:20px}
+@media(max-width:760px){.tp{grid-template-columns:minmax(0,1fr)}.tp .fig{order:-1}}
+footer{color:var(--mut);font-size:15px}
+</style>
+<nav><div class="scroll">
+<a href="#words">Key words</a><a href="#w1">Week 1</a><a href="#w2">Week 2</a><a href="#w3">Week 3</a><a href="#w4">Week 4</a><a href="#w5">Week 5</a><a href="#w6">Week 6</a><a href="#w7">Week 7</a><a href="#w9">Week 9</a><a href="#w10">Week 10</a><a href="#w11">Week 11</a><a href="#w12">Week 12</a>
+</div></nav>
+
+<main>
+<style>
+.gl{border-top:1px solid var(--rule)}
+.gl h2{font-size:clamp(26px,3vw,34px);margin-bottom:6px}
+.gl>.wrap>p{color:var(--mut);margin:0 0 16px;max-width:70ch}
+.gl dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 28px;margin:0}
+.gl dl div{padding:10px 0;border-top:1px solid var(--rule)}
+.gl dt{font-weight:600}
+.gl dd{margin:2px 0 0;color:var(--ink)}
+</style>
+<section class="gl band" id="words"><div class="wrap">
+<h2>Words you will meet</h2>
+<p>These ten words come up in every lecture. If one of the explanations below loses you, come back here.</p>
+<dl>
+<div><dt>Signal</dt><dd>Anything that changes and carries information: a voice, a temperature reading, a radio wave. Written as \(x(t)\), "the value of x at time t".</dd></div>
+<div><dt>System</dt><dd>A box that takes a signal in and gives a different signal out: a speaker, an echo, a phone's noise filter.</dd></div>
+<div><dt>Frequency</dt><dd>How many times a wave repeats per second, in hertz (Hz). Engineers often use \(\omega = 2\pi f\) instead, the same thing measured in radians per second.</dd></div>
+<div><dt>Period</dt><dd>How long one repeat takes: \(T = 1/f\). A 50 Hz hum repeats every 0.02 seconds.</dd></div>
+<div><dt>Amplitude and phase</dt><dd>Amplitude is how tall the wave is. Phase is where in its cycle the wave starts, measured as an angle.</dd></div>
+<div><dt>Sample</dt><dd>One measurement of a signal taken at one moment. Taking measurements at regular ticks is called sampling.</dd></div>
+<div><dt>Spectrum</dt><dd>A list of "how much of each frequency" is inside a signal, like the ingredients list of a sound.</dd></div>
+<div><dt>Impulse</dt><dd>An instant, very sharp kick of size 1, like a single clap or a balloon pop. Written \(\delta(t)\) or \(\delta[n]\).</dd></div>
+<div><dt>Impulse response</dt><dd>What a system gives out after one clap, written \(h(t)\). For the systems in this course it tells you everything about the system.</dd></div>
+<div><dt>LTI</dt><dd>"Linear, time-invariant": a system where doubling the input doubles the output, adding inputs adds outputs, and it behaves the same today as tomorrow. Almost all of this course is about these.</dd></div>
+<div><dt>Complex number and j</dt><dd>A point on a flat map: a sideways part and an up part. \(j=\sqrt{-1}\) just means "turn 90°". Engineers write j instead of i.</dd></div>
+<div><dt>Convolution</dt><dd>The way an LTI system mixes the input with its impulse response to make the output, written with a star: \(y = x * h\).</dd></div>
+</dl>
+</div></section>
+
+<section class="wk band" id="w1"><div class="wrap">
+<div class="wh"><h2>Week 1: what a signal is</h2><span>Lecture 1 and Week 1.2</span></div>
+
+<div class="tp"><div class="fig"><canvas data-a="sample"></canvas></div><div>
+<h3>Continuous vs discrete signals</h3>
+<p>Look at the grey line in the picture: that is a signal, for example the voltage a microphone makes while you speak. When the line goes up the sound pushes the microphone one way, when it goes down it pulls the other way, and it <button type="button" class="term" data-m="cont" aria-pressed="false">never stops for a moment</button>; that is a continuous (analog) signal. A computer can't store a never-ending line, so it does what a nurse does with a fever: <button type="button" class="term" data-m="take" aria-pressed="false">checks the value every few seconds and writes the number down</button>. Those written-down numbers are the red dots, a discrete (digital) signal. Check often enough and the dots trace the original shape; <button type="button" class="term" data-m="rare" aria-pressed="false">check too rarely</button>, like the 4-dot moment in the animation, and you can no longer tell what the wave looked like.</p>
+<div class="fm">\[x[n] = x(nT)\]</div>
+<p class="sym">\(n\) is the sample number 0, 1, 2…, \(T\) is the time between samples. Round brackets mean time, square brackets mean "sample number".</p>
+</div>
+<details class="ex"><summary>Work it out: sample a 50 Hz hum</summary><ol>
+<li>Signal: \(x(t)=\cos(2\pi\cdot 50\,t)\). We sample 200 times a second, so \(T = 1/200 = 0.005\) s.</li>
+<li>Put \(t = nT\) in: \[x[n] = \cos(2\pi\cdot 50\cdot 0.005\,n) = \cos\!\left(\tfrac{\pi}{2}n\right)\]</li>
+<li>Now just plug numbers: \(n=0\to\cos 0 = 1\), \(n=1\to\cos\frac{\pi}{2}=0\), \(n=2\to\cos\pi=-1\), \(n=3\to 0\), \(n=4\to 1\).</li>
+<li>So \(x[n] = 1, 0, -1, 0, 1, 0, -1, \dots\), repeating every 4 samples.</li>
+<li>Sanity check: 200 samples per second ÷ 50 waves per second = 4 samples per wave. ✓</li>
+</ol></details>
+</div>
+
+<div class="tp"><div class="fig"><canvas data-a="energy"></canvas></div><div>
+<h3>Energy and power</h3>
+<p>Think of the signal as a wave on the sea. A big wave, whether a high crest or a deep trough, has moved a lot of water, so it took a lot of effort to make; a flat sea took none. Energy measures exactly that total effort. Because a trough counts as much as a crest, <button type="button" class="term" data-m="square" aria-pressed="false">we first square the height (−2 and +2 both become 4)</button>; that squared curve is the red line in the animation. Then we add up the effort over all time, which means <button type="button" class="term" data-m="area" aria-pressed="false">finding the area under that curve</button>. The easy way: cover the area with rectangles, work out each one as width × height, and add them up. With a few wide blocks the answer is rough; as you use more and thinner blocks (watch the count and the total in the corners) it gets closer and closer to the true area, and in the limit of infinitely many, infinitely thin blocks it is exact. That "limit of a sum" is all the integral sign means. <button type="button" class="term" data-m="power" aria-pressed="false">Power is the same effort per second</button>: the total energy divided by how long you watched.</p>
+<div class="fm">\[E_\infty=\int_{-\infty}^{\infty}|x(t)|^2\,dt=\lim_{\Delta\to 0}\sum_k |x(k\Delta)|^2\,\Delta\]\[P_\infty=\lim_{T\to\infty}\frac{1}{2T}\int_{-T}^{T}|x(t)|^2\,dt\]</div>
+<p class="sym">For dots, the integral becomes a plain sum: \(E_\infty=\sum_n |x[n]|^2\).</p>
+<p class="w"><b>Three kinds of signal:</b> a short burst has finite energy and zero power. Something that goes on forever has infinite energy but finite power. Some signals have neither.</p>
+</div>
+<details class="ex"><summary>Work it out: energy of a fading signal, power of a constant</summary><ol>
+<li>Fading signal: \(x(t)=e^{-t}\) for \(t\ge 0\), and 0 before. Square it: \(|x(t)|^2 = e^{-2t}\).</li>
+<li>Area under it: \[E_\infty=\int_0^{\infty} e^{-2t}\,dt=\left[-\tfrac12 e^{-2t}\right]_0^{\infty}=0-\left(-\tfrac12\right)=\tfrac12\]</li>
+<li>Finite energy shared over infinite time gives zero average, so \(P_\infty = 0\).</li>
+<li>Constant dots: \(x[n]=4\) for every n. Each dot squared is 16. Over \(2N+1\) dots the total is \(16(2N+1)\), which grows without limit, so \(E_\infty=\infty\).</li>
+<li>Power is the average per dot: \[P_\infty=\lim_{N\to\infty}\frac{16(2N+1)}{2N+1}=16\]</li>
+</ol></details>
+</div>
+
+<div class="tp"><div class="fig"><canvas data-a="trans"></canvas></div><div>
+<h3>Shift, flip and stretch time</h3>
+<p>Imagine the signal is a song on a tape, and the dashed shape is the original. Shifting time is <button type="button" class="term" data-m="shift" aria-pressed="false">pressing play two seconds later</button>: the same song, just arriving later, so the shape slides right without changing. Flipping time is <button type="button" class="term" data-m="flip" aria-pressed="false">playing the tape backwards</button>: the same shape mirrored around the start. Scaling time is <button type="button" class="term" data-m="speed" aria-pressed="false">changing the playback speed</button>: at double speed the song is over in half the time, so the shape gets squeezed; at half speed it stretches out. In the maths we never touch the signal itself, we only change what goes inside the brackets, and the animation morphs between these moves one by one.</p>
+<div class="fm">\[y(t)=x(\alpha t+\beta)\]</div>
+<p class="sym">\(\beta\) shifts, \(\alpha\) scales: \(|\alpha|&gt;1\) squeezes, \(|\alpha|&lt;1\) stretches, a minus sign flips. Do the shift by \(\beta\) first, then the scaling by \(\alpha\).</p>
+</div>
+<details class="ex"><summary>Work it out: where does the shifted signal live?</summary><ol>
+<li>Lecture problem: \(x[n]=0\) except for \(-2\le n\le 4\). Trick: whatever is inside the brackets must land in that range.</li>
+<li>\(x[n-3]\): need \(-2\le n-3\le 4\). Add 3 everywhere: \(1\le n\le 7\). The signal moved 3 to the right.</li>
+<li>\(x[n+4]\): need \(-2\le n+4\le 4\). Subtract 4: \(-6\le n\le 0\). It moved 4 to the left.</li>
+<li>\(x[-n+2]\): need \(-2\le -n+2\le 4\). Subtract 2: \(-4\le -n\le 2\). Multiply by \(-1\) and flip the inequality signs: \(-2\le n\le 4\).</li>
+<li>Continuous version: if \(x(t)\) lives on \(0\le t\le 2\), then \(x(2t-4)\) lives where \(0\le 2t-4\le 2\), so \(2\le t\le 3\): squeezed to half the width and moved right.</li>
+</ol></details>
+</div>
+
+<div class="tp"><div class="fig"><canvas data-a="evenodd"></canvas></div><div>
+<h3>Periodic, even and odd</h3>
+<p>Some signals repeat like a heartbeat or a ticking clock: after a fixed time the picture starts again exactly, and <button type="button" class="term" data-m="period" aria-pressed="false">that time is the period</button>. Even and odd are about mirror symmetry. Put a mirror on the vertical line at time zero: if the left side is an exact reflection of the right, <button type="button" class="term" data-m="mirror" aria-pressed="false">like butterfly wings</button>, the signal is even; if the left side is <button type="button" class="term" data-m="odd" aria-pressed="false">the reflection turned upside down</button>, it is odd, so it must cross zero right at the mirror. In the animation, the two dots at +t and −t sit at the same height on the even part and at opposite heights on the odd part. Any signal, even a lopsided one like the top curve, can be split into one butterfly part and one upside-down part that add back to the original.</p>
+<div class="fm">\[x(t)=x(t+T)\qquad \mathrm{Ev}\{x\}=\frac{x(t)+x(-t)}{2}\qquad \mathrm{Od}\{x\}=\frac{x(t)-x(-t)}{2}\]</div>
+</div>
+<details class="ex"><summary>Work it out: a common period, and an even/odd split</summary><ol>
+<li>Period of \(x(t)=\cos 3t+\sin 5t\). Each piece repeats every \(2\pi/\omega\): \(\tfrac{2\pi}{3}\) and \(\tfrac{2\pi}{5}\).</li>
+<li>We need the smallest \(T\) that is a whole number of both: \(T = 3\cdot\tfrac{2\pi}{3} = 5\cdot\tfrac{2\pi}{5} = 2\pi\).</li>
+<li>Even/odd split of \(x(t)=e^{-t}\) for \(t\ge0\) (0 before). Mirror it: \(x(-t)=e^{t}\) for \(t\le 0\).</li>
+<li>Add and halve: the even part is \(\tfrac12 e^{-|t|}\), a symmetric tent. Subtract and halve: the odd part is \(+\tfrac12 e^{-t}\) on the right and \(-\tfrac12 e^{t}\) on the left.</li>
+<li>Check for \(t&gt;0\): \(\tfrac12 e^{-t}+\tfrac12 e^{-t}=e^{-t}\) ✓. For \(t&lt;0\): \(\tfrac12 e^{t}-\tfrac12 e^{t}=0\) ✓.</li>
+</ol></details>
+</div>
+
+<div class="tp"><div class="fig"><canvas data-a="phasor"></canvas></div><div>
+<h3>Complex exponentials and Euler's formula</h3>
+<p>Picture a clock hand of length 1 turning at a steady speed, like on the left of the animation. If you only watch how high its tip is, you see it rise and fall smoothly: <button type="button" class="term" data-m="shadow" aria-pressed="false">that up-and-down is a sine wave</button>, drawn on the right. Watching only how far left or right the tip is gives a cosine. So a smooth wave is just the shadow of something spinning in a circle, and \(e^{j\omega_0 t}\) is the maths name for that spinning hand (\(j\) <button type="button" class="term" data-m="j" aria-pressed="false">simply means "the up direction"</button>). If the hand also shrinks while it spins, the wave fades like a plucked guitar string; if it grows, the wave grows. Almost everything from week 5 onward is built out of these spinning hands.</p>
+<div class="fm">\[e^{j\omega_0 t}=\cos\omega_0 t+j\sin\omega_0 t\qquad T_0=\frac{2\pi}{\omega_0}\qquad Ce^{at},\ a=r+j\omega_0\]</div>
+<p class="sym">\(r\) sets shrinking (\(r&lt;0\)) or growing (\(r&gt;0\)); \(\omega_0\) sets spin speed. Signals whose speeds are all whole multiples \(k\omega_0\) of one speed are called harmonically related.</p>
+</div>
+<details class="ex"><summary>Work it out: period and real part</summary><ol>
+<li>Period of \(e^{j4t}\): \(T_0=\tfrac{2\pi}{4}=\tfrac{\pi}{2}\).</li>
+<li>Check: \(e^{j4(t+\pi/2)}=e^{j4t}\cdot e^{j2\pi}=e^{j4t}\cdot 1\) ✓, because a full turn \(2\pi\) brings the arrow back.</li>
+<li>Real part of \(3e^{j\pi/6}\,e^{(-1+j2)t}\): combine the angles, \(3e^{-t}e^{j(2t+\pi/6)}\).</li>
+<li>Take the sideways (cosine) part: \(3e^{-t}\cos(2t+\tfrac{\pi}{6})\), a cosine whose size fades like \(e^{-t}\).</li>
+<li>Power of \(e^{j\omega_0 t}\): its size is always 1, so \(|x|^2=1\) and \(P_\infty=1\), but energy over all time is infinite.</li>
+</ol></details>
+</div>
+</div></section>
+
+<section class="wk band" id="w2"><div class="wrap">
+<div class="wh"><h2>Week 2: discrete quirks, impulses and systems</h2><span>Lectures 3 and 4</span></div>
+
+<div class="tp"><div class="fig"><canvas data-a="wrap"></canvas></div><div>
+<h3>Discrete frequency wraps around</h3>
+<p><button type="button" class="term" data-m="wheel" aria-pressed="false">Think of a car wheel in a film</button>. The camera takes only 24 pictures a second, so when the wheel speeds up it can look like it slows down, stops, or even spins backwards. Discrete signals have the same problem, because we only see them at whole-numbered moments. In the animation, as the speed ω₀ goes up from 0, the dots first wiggle faster, are fastest at π (up, down, up, down at every step), and then seem to slow down again until at 2π they look frozen. So with dots there are only so many different speeds, and <button type="button" class="term" data-m="turn" aria-pressed="false">adding one full turn (2π) gives back exactly the same dots</button>. Also, a dotted wave only repeats exactly if a whole number of its cycles fits into a whole number of dots.</p>
+<div class="fm">\[e^{j(\omega_0+2\pi)n}=e^{j\omega_0 n}\qquad \text{periodic only if }\ \frac{\omega_0}{2\pi}=\frac{m}{N}\ \text{(whole numbers)}\]</div>
+<p class="sym">Then the fundamental period is \(N\), after reducing the fraction. In continuous time none of this happens: faster always means faster.</p>
+</div>
+<details class="ex"><summary>Work it out: is this dotted signal periodic?</summary><ol>
+<li>\(x[n]=e^{j\frac{2\pi}{3}n}+e^{j\frac{3\pi}{4}n}\). Take each part alone.</li>
+<li>First: \(\frac{2\pi/3}{2\pi}=\frac13\), so it repeats every \(N_1=3\) dots.</li>
+<li>Second: \(\frac{3\pi/4}{2\pi}=\frac38\), so it repeats every \(N_2=8\) dots.</li>
+<li>Together they repeat when both do: the least common multiple, \(N=\mathrm{lcm}(3,8)=24\).</li>
+<li>Counter-example: \(\cos(n)\) has \(\frac{1}{2\pi}\), not a fraction of whole numbers, so it never repeats exactly.</li>
+<li>Wrap-around: \(\cos(2.2\pi n)=\cos(2\pi n+0.2\pi n)=\cos(0.2\pi n)\), the same dots as a much slower wave.</li>
+</ol></details>
+</div>
+
+<div class="tp"><div class="fig"><canvas data-a="impulse"></canvas></div><div>
+<h3>Unit impulse and unit step</h3>
+<p>An impulse is a single sharp kick: a hammer tap, a hand clap, a balloon pop. In the animation it starts as a rectangle, and we keep making it thinner and taller while its area, the total strength of the kick, stays exactly 1. In the limit it lasts no time at all but still delivers a total kick of 1; that idealised kick is \(\delta(t)\). A step is a light switch: off before time zero, on forever after. If you <button type="button" class="term" data-m="sum" aria-pressed="false">keep adding up the kick as time goes by</button>, you get the switch turning on (the lower plot), and the moment the switch flips is the kick. Kicks matter because tapping a system once and listening to it is the simplest experiment there is.</p>
+<div class="fm">\[u[n]=\sum_{k=-\infty}^{n}\delta[k]\qquad \delta[n]=u[n]-u[n-1]\qquad \int_{-\infty}^{\infty}x(t)\,\delta(t-t_0)\,dt=x(t_0)\]</div>
+<p class="sym">The last one is <button type="button" class="term" data-m="sift" aria-pressed="false">the sifting property</button>: multiplying by a shifted impulse and integrating simply picks out the value at that moment.</p>
+</div>
+<details class="ex"><summary>Work it out: using the sifting property</summary><ol>
+<li>\(\displaystyle\int_{-\infty}^{\infty}(t^2+1)\,\delta(t-3)\,dt\): the impulse sits at \(t=3\), so just plug in 3: \(3^2+1=10\).</li>
+<li>\(\displaystyle\sum_{n} n^2\,\delta[n-2]\): only \(n=2\) survives, giving \(2^2=4\).</li>
+<li>\(u[n]-u[n-3]\): the first switch turns on at 0, the second turns it off at 3, so the result is 1 at \(n=0,1,2\) and 0 elsewhere.</li>
+<li>Area check of the thin rectangle: width \(\Delta\), height \(1/\Delta\), area \(\Delta\cdot\frac{1}{\Delta}=1\) for every \(\Delta\).</li>
+</ol></details>
+</div>
+
+<div class="tp"><div class="fig"><canvas data-a="props"></canvas></div><div>
+<h3>System properties</h3>
+<p>A system is any box that changes a signal: a speaker, an echo in a room, a phone's noise filter. We describe a box by asking it simple yes/no questions. Does it remember, so that its output depends on earlier inputs <button type="button" class="term" data-m="memory" aria-pressed="false">like an echo, or only on right now like a volume knob</button>? Is it causal, meaning it never reacts to something that hasn't happened yet (no real-time device can)? Can it be undone? Does it <button type="button" class="term" data-m="ti" aria-pressed="false">behave the same today as tomorrow</button> (time-invariant)? And is it fair: <button type="button" class="term" data-m="linear" aria-pressed="false">twice as loud in gives twice as loud out</button>, and two sounds in together give the two outputs together (linear)? In the animation, the blue box shows which input dots each output dot is allowed to look at; the third system looks one step into the future, so it cannot be causal.</p>
+<div class="fm">\[\text{linear: } a x_1+b x_2\ \to\ a y_1+b y_2 \qquad \text{time-invariant: } x(t-t_0)\ \to\ y(t-t_0)\]</div>
+</div>
+<details class="ex"><summary>Work it out: test two systems</summary><ol>
+<li>System \(y(t)=2x(t)+3\). Linear? Input \(x_1\) gives \(2x_1+3\); input \(x_2\) gives \(2x_2+3\).</li>
+<li>Input \(x_1+x_2\) gives \(2(x_1+x_2)+3\), but \(y_1+y_2=2x_1+2x_2+6\). They differ by 3, so it is <b>not linear</b>.</li>
+<li>Time-invariant? Delay the input: \(2x(t-t_0)+3\). Delay the output: \(y(t-t_0)=2x(t-t_0)+3\). Same, so it <b>is</b>.</li>
+<li>System \(y[n]=n\,x[n]\). Delay the input: \(n\,x[n-n_0]\). Delay the output: \((n-n_0)\,x[n-n_0]\). Different, so <b>not time-invariant</b>.</li>
+<li>Rule of thumb: an added constant breaks linearity; a bare \(t\) or \(n\) outside the brackets breaks time invariance.</li>
+</ol></details>
+</div>
+</div></section>
+
+<section class="wk band" id="w3"><div class="wrap">
+<div class="wh"><h2>Week 3: LTI systems and the convolution sum</h2><span>Lecture 5</span></div>
+<div class="tp"><div class="fig" style="min-height:330px"><canvas data-a="convsum"></canvas></div><div>
+<h3>Convolution, step by step</h3>
+<p>Clap once in a big hall and you hear the clap, then quieter and quieter echoes; that fading pattern is the hall's fingerprint, its impulse response \(h\). Now play any sound in the hall. Every sound is just many claps of different strengths in a row, and <button type="button" class="term" data-m="echo" aria-pressed="false">each clap makes its own copy of the echo pattern</button>, scaled to its strength and starting at its own moment. What reaches your ear is all those overlapping echoes added together, and that adding-up is convolution. In the animation the echo pattern is first <button type="button" class="term" data-m="flip" aria-pressed="false">flipped back to front</button>, then slides along the red input; at each position you multiply the dots that line up and add them, and that sum is one output dot.</p>
+<div class="fm">\[y[n]=\sum_{k=-\infty}^{\infty}x[k]\,h[n-k]=x[n]*h[n]\]</div>
+<p class="sym">The output has (length of x) + (length of h) − 1 dots.</p>
+</div>
+<details class="ex" open><summary>Work it out: the convolution in the animation</summary><ol>
+<li>\(x=[1,\,2,\,0.5]\) and \(h=[1,\,0.5,\,0.25]\), both starting at \(n=0\). The output has \(3+3-1=5\) dots.</li>
+<li>\(y[0]=x[0]h[0]=1\cdot1=1\)</li>
+<li>\(y[1]=x[0]h[1]+x[1]h[0]=1\cdot0.5+2\cdot1=2.5\)</li>
+<li>\(y[2]=x[0]h[2]+x[1]h[1]+x[2]h[0]=0.25+1+0.5=1.75\)</li>
+<li>\(y[3]=x[1]h[2]+x[2]h[1]=0.5+0.25=0.75\)</li>
+<li>\(y[4]=x[2]h[2]=0.5\cdot0.25=0.125\). Pattern: in each line, the two index numbers always add up to \(n\).</li>
+</ol></details>
+</div>
+</div></section>
+
+<section class="wk band" id="w4"><div class="wrap">
+<div class="wh"><h2>Week 4: the convolution integral</h2><span>Lecture 7 (the Week 5-2 file is the same deck)</span></div>
+<div class="tp"><div class="fig"><canvas data-a="stair"></canvas></div><div>
+<h3>From staircase to impulses</h3>
+<p>This is the same "blocks under a curve" idea from week 1, used for a new purpose. Copy the smooth curve with a staircase of thin rectangles, each as tall as the curve at that spot. Now <button type="button" class="term" data-m="kick" aria-pressed="false">see each rectangle as a short kick</button> from week 2, made as strong as the curve is tall there. As the blocks get thinner and more numerous (watch Δ shrink), the staircase becomes the curve exactly. So any smooth signal can be thought of as an endless row of tiny kicks, which is why knowing the response to one kick tells you the response to everything.</p>
+<div class="fm">\[x(t)=\lim_{\Delta\to0}\sum_{k}x(k\Delta)\,\delta_\Delta(t-k\Delta)\,\Delta=\int_{-\infty}^{\infty}x(\tau)\,\delta(t-\tau)\,d\tau\]</div>
+</div>
+<details class="ex"><summary>Work it out: watch a sum turn into an integral</summary><ol>
+<li>Area under \(t^2\) from 0 to 1 using \(N\) rectangles of width \(\frac1N\), heights taken at the left edges: \[\sum_{k=0}^{N-1}\left(\frac kN\right)^2\frac1N=\frac{(N-1)N(2N-1)}{6N^3}\]</li>
+<li>\(N=4\): \(\frac{3\cdot4\cdot7}{6\cdot64}=0.219\).</li>
+<li>\(N=100\): \(\frac{99\cdot100\cdot199}{6\cdot10^6}=0.328\).</li>
+<li>As \(N\to\infty\) the fraction goes to \(\frac{2N^3}{6N^3}=\frac13\), which is exactly \(\int_0^1 t^2\,dt=\frac13\).</li>
+</ol></details>
+</div>
+<div class="tp"><div class="fig"><canvas data-a="convint"></canvas></div><div>
+<h3>Convolution integral</h3>
+<p>Same echo idea, but with a smooth input. Here the input (red) is a switch held on for 1 second, and the system (blue) is <button type="button" class="term" data-m="tea" aria-pressed="false">like a cup of tea on a stove</button>: heat it and it warms up, stop and it slowly cools down. To get the output at any moment, <button type="button" class="term" data-m="flip" aria-pressed="false">flip the system's response, slide it to that moment</button>, and see how much it overlaps the input; the size of the overlap (the shaded area) is the output. The lower curve shows the result: it rises while the switch is on, then fades away, because the system remembers the input for a while.</p>
+<div class="fm">\[y(t)=\int_{-\infty}^{\infty}x(\tau)\,h(t-\tau)\,d\tau=x(t)*h(t)\]</div>
+</div>
+<details class="ex"><summary>Work it out: a 1-second switch into a fading system</summary><ol>
+<li>Input: \(x(\tau)=1\) for \(0\le\tau\le1\), else 0. System: \(h(t)=e^{-at}\) for \(t\ge0\).</li>
+<li>Case \(t&lt;0\): the flipped \(h\) has not reached the input yet, so \(y(t)=0\).</li>
+<li>Case \(0\le t\le1\): overlap is from 0 to \(t\): \[y(t)=\int_0^t e^{-a(t-\tau)}\,d\tau=\frac{1}{a}\left(1-e^{-at}\right)\]</li>
+<li>Case \(t&gt;1\): overlap is the whole input, 0 to 1: \[y(t)=\int_0^1 e^{-a(t-\tau)}\,d\tau=\frac1a\left(e^{-a(t-1)}-e^{-at}\right)\]</li>
+<li>So the output climbs for one second, then dies away, matching the curve in the lower plot (there \(a=1/0.6\)).</li>
+</ol></details>
+</div>
+<div class="cheat"><h3>LTI properties (everything comes from h)</h3><ul>
+<li>Order doesn't matter: \(x*h=h*x\). Two systems side by side add their responses: \(x*(h_1+h_2)=x*h_1+x*h_2\).</li>
+<li>Two systems one after another act like one system with \(h_1*h_2\), in either order.</li>
+<li>Memoryless only if \(h=K\delta\). Causal only if \(h[n]=0\) for \(n&lt;0\) (no echo before the clap). Invertible if some \(h_{\text{inv}}\) gives \(h*h_{\text{inv}}=\delta\).</li>
+</ul></div>
+</div></section>
+
+<section class="wk band" id="w5"><div class="wrap">
+<div class="wh"><h2>Week 5: Fourier series</h2><span>Lecture on Fourier series</span></div>
+<div class="tp"><div class="fig" style="min-height:300px"><canvas data-a="fs"></canvas></div><div>
+<h3>Building a wave from pure tones</h3>
+<p><button type="button" class="term" data-m="chord" aria-pressed="false">Think of a chord on a piano</button>: one rich sound made of a few simple notes played together. Fourier showed that any repeating wave, even one with sharp corners like this square wave, is a mixture of simple smooth waves: one at the basic frequency and others at 2×, 3×, 4×… that frequency, called harmonics. The coefficients are the recipe: how much of each note to add. In the animation each new harmonic makes the red sum look more like the square, and the bars on the right show the recipe; higher notes are needed less and less. Right at the corners there is always <button type="button" class="term" data-m="gibbs" aria-pressed="false">a small overshoot of about 9%</button> (the Gibbs effect), however many notes you add.</p>
+<div class="fm">\[x(t)=\sum_{k=-\infty}^{\infty}a_k\,e^{jk\omega_0 t}\qquad a_k=\frac1T\int_T x(t)\,e^{-jk\omega_0 t}\,dt\]</div>
+<p class="sym">The first formula builds the wave from the recipe; the second finds the recipe from the wave. \(a_0\) is the average level. This works for any wave that has finite area, a finite number of wiggles and a finite number of jumps per period (the Dirichlet conditions).</p>
+</div>
+<details class="ex"><summary>Work it out: the recipe of a square wave</summary><ol>
+<li>Square wave: \(+1\) for the first half period, \(-1\) for the second half, with \(\omega_0=2\pi/T\).</li>
+<li>Split the integral into the two halves: \[a_k=\frac1T\left[\int_0^{T/2}e^{-jk\omega_0t}dt-\int_{T/2}^{T}e^{-jk\omega_0t}dt\right]\]</li>
+<li>Integrate \(e^{-jk\omega_0t}\) to \(\frac{e^{-jk\omega_0t}}{-jk\omega_0}\), and use \(e^{-jk\pi}=(-1)^k\): the bracket becomes \(\frac{2(1-(-1)^k)}{jk\omega_0}\).</li>
+<li>Divide by \(T\) (and \(T\omega_0=2\pi\)): \[a_k=\frac{1-(-1)^k}{j\pi k}=\begin{cases}\dfrac{2}{j\pi k}&amp;k\text{ odd}\\[4pt]0&amp;k\text{ even}\end{cases}\]</li>
+<li>Pair \(k\) with \(-k\) using \(e^{j\theta}-e^{-j\theta}=2j\sin\theta\): \[x(t)=\frac4\pi\left(\sin\omega_0t+\frac{\sin3\omega_0t}{3}+\frac{\sin5\omega_0t}{5}+\cdots\right)\]</li>
+<li>Those \(\frac{4}{\pi k}\) heights are exactly the bars in the animation.</li>
+</ol></details>
+</div>
+</div></section>
+
+<section class="wk band" id="w6"><div class="wrap">
+<div class="wh"><h2>Week 6: Fourier series properties and filtering</h2><span>Lecture 8</span></div>
+<div class="tp"><div class="fig" style="min-height:300px"><canvas data-a="filter"></canvas></div><div>
+<h3>Changing the recipe = filtering</h3>
+<p>Once a signal is written as a recipe of notes, changing it is easy: you just change the amounts. That is all a filter is, like the bass and treble knobs on a music player. A lowpass filter keeps the low notes and throws away the high ones: in the animation the blue box is the filter, the notes outside it turn grey and drop out, and the red output gets smoother. <button type="button" class="term" data-m="high" aria-pressed="false">A highpass does the opposite</button>, and <button type="button" class="term" data-m="band" aria-pressed="false">a bandpass keeps only a middle range</button>. The "properties" in this lecture are shortcuts of the same kind: delay the wave and each note only shifts in timing, not in amount; and the total power is the same whether you measure it over time or add it up note by note (Parseval).</p>
+<div class="fm">\[x(t-t_0)\ \leftrightarrow\ a_k e^{-jk\omega_0t_0}\qquad b_k=a_k\,H(jk\omega_0)\qquad \frac1T\int_T|x(t)|^2dt=\sum_k|a_k|^2\]</div>
+<p class="sym">\(b_k\) is the output recipe and \(H\) the filter's "how much I let through at this frequency". For a real signal, \(a_{-k}\) is the mirror (conjugate) of \(a_k\). The discrete version (DTFS) has only N different coefficients.</p>
+</div>
+<details class="ex"><summary>Work it out: Parseval and an ideal lowpass</summary><ol>
+<li>Recipe of \(\cos\omega_0t\): since \(\cos\theta=\frac12e^{j\theta}+\frac12e^{-j\theta}\), \(a_1=a_{-1}=\frac12\) and all others are 0.</li>
+<li>Power by recipe: \(|a_1|^2+|a_{-1}|^2=\frac14+\frac14=\frac12\).</li>
+<li>Power by time: \(\frac1T\int_0^T\cos^2\omega_0t\,dt=\frac12\), because \(\cos^2\) averages to one half. Same answer ✓.</li>
+<li>Filter: input \(1+\cos 2t+\cos 10t\) into an ideal lowpass that passes everything below \(\omega=5\).</li>
+<li>Frequencies 0 and 2 pass (\(H=1\)), frequency 10 is blocked (\(H=0\)). Output: \(1+\cos 2t\).</li>
+</ol></details>
+</div>
+</div></section>
+
+<section class="wk band" id="w7"><div class="wrap">
+<div class="wh"><h2>Week 7: review, the first half in one picture</h2><span>Lecture 9, review</span></div>
+<div class="tp"><div class="fig"><canvas data-a="map"></canvas></div><div>
+<h3>Time view vs frequency view</h3>
+<p>Everything so far is one story told two ways. <button type="button" class="term" data-m="time" aria-pressed="false">In the time view (top row)</button> you push a signal through a system and work out all the echoes by convolution, which is slow and messy. <button type="button" class="term" data-m="freq" aria-pressed="false">In the frequency view (bottom row)</button> you first split the signal into its notes; each note comes out of the system as the same note, only louder or quieter, so the output is simply input × system. The moving dot shows the shortcut engineers take: go down to frequencies, multiply, come back up. Weeks 1–4 built the top row, weeks 5–6 built the bottom row, and the rest of the course uses the shortcut.</p>
+<div class="fm">\[y=x*h\quad\longleftrightarrow\quad Y=X\cdot H\]</div>
+</div>
+<details class="ex" open><summary>Work it out: the review questions, answered plainly</summary><ol>
+<li><b>Analog vs discrete:</b> analog has a value at every instant; discrete is a list of values at whole-numbered steps.</li>
+<li><b>Fundamental period:</b> the shortest time after which the signal repeats exactly; fundamental frequency is \(2\pi\) divided by it.</li>
+<li><b>Causal, linear, time-invariant:</b> no peeking at the future; scale and add pass straight through; same result if done later.</li>
+<li><b>Sifting:</b> multiplying by \(\delta(t-t_0)\) and integrating picks out \(x(t_0)\). <b>Impulse response:</b> the output after one clap.</li>
+<li><b>Meaning of \(a_k\):</b> how much of the k-th harmonic is in the signal (its size and starting angle).</li>
+<li><b>Review problem:</b> \(y[n]=x[n]\{g[n]+g[n-1]\}\). With \(g[n]=(-1)^n\): \((-1)^n+(-1)^{n-1}=(-1)^{n-1}(-1+1)=0\), so \(y=0\) for every input, which is time-invariant.</li>
+<li>With \(g[n]=n\): the bracket is \(2n-1\). Delaying the input gives \(x[n-n_0](2n-1)\), delaying the output gives \(x[n-n_0](2n-2n_0-1)\). Different, so not time-invariant.</li>
+</ol></details>
+</div>
+</div></section>
+
+<section class="wk band" id="w9"><div class="wrap">
+<div class="wh"><h2>Week 9: finding the recipe, then the Fourier transform</h2><span>Lecture 10, parts 1 and 2</span></div>
+<div class="tp"><div class="fig" style="min-height:300px"><canvas data-a="ortho"></canvas></div><div>
+<h3>How to measure one ingredient</h3>
+<p>Here is how you find how much of one note is inside a mixed sound. Multiply the sound by a pure test note and look at the area of the result. If the sound contains that note, <button type="button" class="term" data-m="match" aria-pressed="false">the two rise and fall together</button>, the product stays mostly above zero, and solid area is left over (red). If it doesn't, the product spends as much time below zero (blue) as above, and <button type="button" class="term" data-m="miss" aria-pressed="false">the area cancels to nothing</button>. It works like tuning a radio: only the matching station comes through. In the animation test notes 1 and 3 leave area, because the signal contains them, while 2 and 4 cancel out. Do this for every note and you have the whole recipe, called the spectrum.</p>
+<div class="fm">\[a_0=\frac1T\int_T f\,dt\]\[a_k=\frac2T\int_T f\cos(k\omega_0t)\,dt\qquad b_k=\frac2T\int_T f\sin(k\omega_0t)\,dt\]</div>
+<p class="sym">This is the week 9 slides' notation: \(a_k\) is the cosine amount, \(b_k\) the sine amount. Size (magnitude) \(=\sqrt{a_k^2+b_k^2}\); a plot of sizes against frequency is the spectrum, and sizes squared give the power spectrum.</p>
+</div>
+<details class="ex"><summary>Work it out: pick one ingredient out</summary><ol>
+<li>Wave: \(f(t)=3+2\cos\omega_0t+5\sin2\omega_0t\). Find \(b_2\), the amount of \(\sin2\omega_0t\).</li>
+<li>Multiply each piece by \(\sin2\omega_0t\) and take the area over one period: \(3\sin2\omega_0t\to0\), and \(2\cos\omega_0t\sin2\omega_0t\to0\) (different frequencies).</li>
+<li>Only \(5\sin^2 2\omega_0t\) survives, and \(\sin^2\) averages \(\frac12\), so its area is \(5\cdot\frac T2\).</li>
+<li>\(b_2=\frac2T\cdot5\cdot\frac T2=5\) ✓. Likewise \(a_0=3\) (the average) and \(a_1=2\).</li>
+<li>Size and angle: a harmonic with \(a_k=3,\ b_k=4\) has size \(\sqrt{9+16}=5\), and \(3\cos\theta+4\sin\theta=5\cos(\theta-53.1^\circ)\).</li>
+<li>Choosing \(\omega_0\) for \(\sin(6.5t)-\cos(4.75t)\): find the largest step that divides both, \(0.25\), since \(6.5=26\times0.25\) and \(4.75=19\times0.25\).</li>
+</ol></details>
+</div>
+<div class="tp"><div class="fig" style="min-height:300px"><canvas data-a="ft"></canvas></div><div>
+<h3>From series to transform</h3>
+<p>The recipe trick only works for waves that repeat. What about a one-off sound, like a single knock? Pretend it repeats, but with a long gap between copies, then make the gap longer and longer. In the animation, as the period T grows, the notes in the recipe (bottom plot) get closer and closer together until they merge into one smooth curve. That curve is the Fourier transform: the recipe of a non-repeating signal, containing every possible frequency rather than just whole multiples. Going from separate notes to a smooth curve is once again the "sum becomes an integral" step from week 1.</p>
+<div class="fm">\[X(j\omega)=\int_{-\infty}^{\infty}x(t)\,e^{-j\omega t}\,dt\qquad x(t)=\frac1{2\pi}\int_{-\infty}^{\infty}X(j\omega)\,e^{j\omega t}\,d\omega\]</div>
+<p class="sym">Rule of thumb: <button type="button" class="term" data-m="wide" aria-pressed="false">short in time means wide in frequency</button>, and the reverse.</p>
+</div>
+<details class="ex"><summary>Work it out: transform of a pulse and of a fading signal</summary><ol>
+<li>Pulse: \(x(t)=1\) for \(|t|&lt;T_1\), else 0. \[X(j\omega)=\int_{-T_1}^{T_1}e^{-j\omega t}dt=\frac{e^{j\omega T_1}-e^{-j\omega T_1}}{j\omega}=\frac{2\sin(\omega T_1)}{\omega}\]</li>
+<li>At \(\omega=0\) this tends to \(2T_1\), the pulse's area. It hits zero at \(\omega=\pi/T_1,\ 2\pi/T_1,\dots\), so a narrower pulse spreads wider.</li>
+<li>Fading signal: \(x(t)=e^{-at}\) for \(t\ge0\), with \(a&gt;0\): \[X(j\omega)=\int_0^\infty e^{-(a+j\omega)t}dt=\frac{1}{a+j\omega}\]</li>
+<li>Its size is \(|X|=\frac{1}{\sqrt{a^2+\omega^2}}\): largest at \(\omega=0\), fading at high frequency.</li>
+</ol></details>
+</div>
+</div></section>
+
+<section class="wk band" id="w10"><div class="wrap">
+<div class="wh"><h2>Week 10: Fourier transform properties</h2><span>Lecture 11, parts 1 and 2</span></div>
+<div class="tp"><div class="fig" style="min-height:300px"><canvas data-a="mod"></canvas></div><div>
+<h3>Properties and modulation</h3>
+<p>Your voice is made of low frequencies, which travel badly through the air and would need giant antennas. Radio solves this by <button type="button" class="term" data-m="carrier" aria-pressed="false">multiplying the voice by a fast wave called the carrier</button>: in the top plot the voice survives as the outline (dashed) of the fast wave. In frequency, this multiplication simply picks up the voice's recipe and <button type="button" class="term" data-m="shift" aria-pressed="false">moves it to sit around the carrier's frequency</button> as two half-height copies (bottom plot); nothing is lost, it is just carried higher. Behind this is the key rule of the chapter: multiplying in time means sliding and blending in frequency, and convolution in time means multiplying in frequency. The other properties work the same way: delay a signal and only its timing changes; squeeze it in time and its spectrum spreads out.</p>
+<div class="fm">\[x(t-t_0)\leftrightarrow e^{-j\omega t_0}X(j\omega)\qquad x(at)\leftrightarrow\frac{1}{|a|}X\!\left(\frac{j\omega}{a}\right)\]\[x*h\leftrightarrow X\,H\qquad s(t)\cos\omega_0t\leftrightarrow\tfrac12S(j(\omega-\omega_0))+\tfrac12S(j(\omega+\omega_0))\]</div>
+<p class="sym">Also: \(\frac{dx}{dt}\leftrightarrow j\omega X\), and a spike train every \(T\) in time becomes a spike train every \(2\pi/T\) in frequency. Duality: a rectangle in time gives a sinc in frequency and the other way round.</p>
+</div>
+<details class="ex"><summary>Work it out: output of a system without convolving</summary><ol>
+<li>System \(h(t)=e^{-t}u(t)\), input \(x(t)=e^{-2t}u(t)\). From week 9: \(H=\frac{1}{1+j\omega}\), \(X=\frac{1}{2+j\omega}\).</li>
+<li>Multiply instead of convolving: \(Y=\frac{1}{(1+j\omega)(2+j\omega)}\).</li>
+<li>Split into simple fractions: \(Y=\frac{1}{1+j\omega}-\frac{1}{2+j\omega}\). Check: \(\frac{(2+j\omega)-(1+j\omega)}{(1+j\omega)(2+j\omega)}=\frac{1}{(1+j\omega)(2+j\omega)}\) ✓.</li>
+<li>Each fraction is a known transform, so \(y(t)=(e^{-t}-e^{-2t})\,u(t)\).</li>
+<li>Time shift: the transform of \(e^{-(t-2)}u(t-2)\) is \(\frac{e^{-j2\omega}}{1+j\omega}\), the same fraction times a phase turn.</li>
+<li>Modulation: \(\cos\omega_0t=\frac12e^{j\omega_0t}+\frac12e^{-j\omega_0t}\), and each \(e^{\pm j\omega_0t}\) slides the spectrum by \(\pm\omega_0\), giving the two half-height copies.</li>
+</ol></details>
+</div>
+</div></section>
+
+<section class="wk band" id="w11"><div class="wrap">
+<div class="wh"><h2>Week 11: the DFT</h2><span>Lecture 13 (the Week 11 file is the same deck)</span></div>
+<div class="tp"><div class="fig" style="min-height:330px"><canvas data-a="dft"></canvas></div><div>
+<h3>The computer's Fourier transform</h3>
+<p>A computer doesn't have a smooth wave, only a short list of numbers, here 8 samples (red dots). The DFT is the week 9 trick done with plain addition: for each test frequency m it <button type="button" class="term" data-m="one" aria-pressed="false">multiplies the 8 samples by a test wave</button> that makes m full cycles (blue dashes) and adds up the products. A big total means that frequency is present; a total of zero means it isn't. The bars at the bottom fill in one test at a time: the signal turns out to contain 1 kHz (a bar of 4) and 2 kHz (a bar of 2), while the bars at 6k and 7k are <button type="button" class="term" data-m="mirror" aria-pressed="false">mirror images</button> that always appear for real signals. Test m sits at m × sample rate ÷ N hertz.</p>
+<div class="fm">\[X(m)=\sum_{n=0}^{N-1}x(n)\,e^{-j2\pi nm/N}=\sum_{n=0}^{N-1}x(n)\left[\cos\frac{2\pi nm}{N}-j\sin\frac{2\pi nm}{N}\right]\]</div>
+<p class="sym">Size \(|X(m)|=\sqrt{\mathrm{Re}^2+\mathrm{Im}^2}\), angle \(=\tan^{-1}(\mathrm{Im}/\mathrm{Re})\), power \(=|X(m)|^2\). Tests are \(f_s/N\) apart: 500 samples/s with N = 16 gives 31.25 Hz steps.</p>
+</div>
+<details class="ex" open><summary>Work it out: a 4-point DFT by hand</summary><ol>
+<li>Samples \(x=[1,2,3,4]\), \(N=4\). The test factors \(e^{-j2\pi nm/4}\) are just \(1,\,-j,\,-1,\,j\) repeated.</li>
+<li>\(X(0)=1+2+3+4=10\) (the total, i.e. N × average).</li>
+<li>\(X(1)=1+2(-j)+3(-1)+4(j)=-2+2j\)</li>
+<li>\(X(2)=1-2+3-4=-2\)</li>
+<li>\(X(3)=1+2(j)+3(-1)+4(-j)=-2-2j\), the mirror of \(X(1)\).</li>
+<li>Sizes: \(10,\ 2\sqrt2,\ 2,\ 2\sqrt2\). If \(f_s=4000\), these are at 0, 1000, 2000 and 3000 Hz.</li>
+</ol></details>
+</div>
+</div></section>
+
+<section class="wk band" id="w12"><div class="wrap">
+<div class="wh"><h2>Week 12: leakage, FIR filters and wireless</h2><span>Lectures 14 and 15, wireless applications</span></div>
+<div class="tp"><div class="fig" style="min-height:330px"><canvas data-a="leak"></canvas></div><div>
+<h3>DFT leakage and windowing</h3>
+<p>The DFT only has fixed test frequencies, <button type="button" class="term" data-m="ruler" aria-pressed="false">like a ruler with marks only every centimetre</button>. If the real note lands exactly on a mark (a whole number of cycles fits in the samples), you get one clean bar. If it lands between marks, say 3.4 cycles, the samples get chopped off mid-wave at the ends; <button type="button" class="term" data-m="click" aria-pressed="false">that sudden cut is like a click</button>, and a click contains every frequency, so energy leaks into all the bars. <button type="button" class="term" data-m="fade" aria-pressed="false">A window fades the volume in and out at the ends</button> so there is no click: in the animation, when the Hanning window switches on, the leakage drops sharply and only a slightly wider main bar remains. The inverse DFT goes the other way, rebuilding the samples from the bars.</p>
+<div class="fm">\[x(n)=\frac1N\sum_{m=0}^{N-1}X(m)\,e^{j2\pi mn/N}\qquad w(n)=0.5-0.5\cos\frac{2\pi n}{N}\ \ \text{(Hanning)}\]</div>
+<p class="sym">Using no window is the same as a rectangular window of all ones.</p>
+</div>
+<details class="ex"><summary>Work it out: will this tone leak?</summary><ol>
+<li>\(f_s=8000\) Hz, \(N=64\), so the steps are \(8000/64=125\) Hz apart.</li>
+<li>A 375 Hz tone: \(375/125=3\), exactly bar 3, no leakage.</li>
+<li>A 425 Hz tone: \(425/125=3.4\), between bars 3 and 4, so it leaks into all bars.</li>
+<li>Hanning weights for \(N=8\): \(w(0)=0\), \(w(1)=0.5-0.5\cos\frac\pi4\approx0.146\), \(w(2)=0.5\), \(w(3)\approx0.854\), \(w(4)=1\), then back down.</li>
+<li>Inverse DFT check with the 4-point example: \(x(0)=\frac14\big(10+(-2+2j)+(-2)+(-2-2j)\big)=\frac14\cdot4=1\) ✓.</li>
+</ol></details>
+</div>
+<div class="tp"><div class="fig"><canvas data-a="fir"></canvas></div><div>
+<h3>FIR filters: a weighted moving average</h3>
+<p>Suppose you count cars crossing a bridge every minute. The counts jump around a lot, so each minute you report the average of the last 5 minutes instead; that average is the blue line, and the shaded box shows which 5 counts it is using right now. A sudden spike gets shared with its neighbours, so <button type="button" class="term" data-m="fast" aria-pressed="false">quick jumps (high frequencies) are smoothed out while slow trends (low frequencies) stay</button>: this is a lowpass filter. An FIR filter is exactly this: a fixed list of weights (here 1/5 each) multiplied with the latest few inputs and added. It is called "finite impulse response" because <button type="button" class="term" data-m="spike" aria-pressed="false">one kick in gives only a few outputs, then nothing</button>.</p>
+<div class="fm">\[y(n)=\sum_{k=0}^{M-1}h(k)\,x(n-k)\qquad Y(m)=H(m)\cdot X(m)\]</div>
+<p class="sym">The filter's frequency response \(H\) is the DFT of its weights. The first outputs, before the window has filled, are called the transient.</p>
+</div>
+<details class="ex"><summary>Work it out: average some cars, and kill a fast wiggle</summary><ol>
+<li>Cars per minute: \(10,12,9,15,14,30,13\). 5-minute average at minute 4: \(\frac{10+12+9+15+14}{5}=12\).</li>
+<li>Minute 5: \(\frac{12+9+15+14+30}{5}=16\). Minute 6: \(\frac{9+15+14+30+13}{5}=16.2\). The spike of 30 shows up only as about 16.</li>
+<li>Simplest filter, a 2-point average \(h=[\frac12,\frac12]\): \(H(\omega)=\frac12(1+e^{-j\omega})\), size \(|\cos\frac\omega2|\).</li>
+<li>At \(\omega=0\) (no wiggle) size 1, passes. At \(\omega=\pi\) (fastest wiggle) size 0, blocked.</li>
+<li>Check: input \((-1)^n=+1,-1,+1,\dots\) gives \(\frac12\big((-1)^n+(-1)^{n-1}\big)=0\) ✓. The same idea explains the lecture puzzle: an 8-point average wipes out a tone that fits exactly into 8 samples.</li>
+</ol></details>
+</div>
+<div class="tp"><div class="fig"><canvas data-a="keying"></canvas></div><div>
+<h3>Modulation: ASK, FSK, PSK</h3>
+<p>To send 1s and 0s by radio, you take a smooth steady wave (the carrier) and change something about it whenever the bit changes, like signalling with a torch by making it brighter, changing its blink rate, or flipping it. A wave has three things you can change: how tall it is, how fast it wiggles, and where in its cycle it starts. <button type="button" class="term" data-m="ask" aria-pressed="false">ASK changes the height</button> (tall for 1, small for 0), <button type="button" class="term" data-m="fsk" aria-pressed="false">FSK changes the speed</button> (fast for 1, slow for 0), and <button type="button" class="term" data-m="psk" aria-pressed="false">PSK changes the starting point</button> (normal for 1, upside down for 0). The animation cycles through all three using the same bits, shown at the top. The antenna's size has to match the wave's length, and many users share the air by taking turns, using different frequencies, different codes, or different directions.</p>
+<div class="fm">\[s(t)=A\sin(2\pi f t+\varphi)\qquad \lambda=\frac{c}{f},\ \ c\approx3\times10^8\ \text{m/s}\]</div>
+<p class="sym">Spread spectrum (DSSS, FHSS) spreads a signal over a wide band so narrow interference hurts less.</p>
+</div>
+<details class="ex"><summary>Work it out: antenna size and BPSK</summary><ol>
+<li>Wi-Fi at 2.4 GHz: \(\lambda=\frac{3\times10^8}{2.4\times10^9}=0.125\) m = 12.5 cm.</li>
+<li>A quarter-wave antenna is then \(12.5/4\approx3.1\) cm, which is why phone antennas fit inside the case.</li>
+<li>BPSK: bit 1 sends \(\sin(2\pi ft)\); bit 0 sends \(\sin(2\pi ft+\pi)=-\sin(2\pi ft)\), the same wave upside down.</li>
+</ol></details>
+</div>
+<div class="tp"><div class="fig"><canvas data-a="qam"></canvas></div><div>
+<h3>QPSK and QAM constellations</h3>
+<p>QAM changes two things at once, height and starting angle, so each symbol you send can carry more bits. Draw every allowed (height, angle) pair as a dot on a map: the red arrow in the animation jumps from dot to dot, one symbol at a time. <button type="button" class="term" data-m="qpsk" aria-pressed="false">With 4 dots each symbol carries 2 bits (QPSK)</button>; <button type="button" class="term" data-m="q16" aria-pressed="false">with 16 dots, 4 bits (16-QAM)</button>. More dots means more data per second, but the dots are packed closer together, and <button type="button" class="term" data-m="noise" aria-pressed="false">noise (the fuzzy clouds)</button> makes the receiver more likely to mix up neighbours. That trade-off between speed and reliability is inside every Wi-Fi and phone link; bounced copies of the signal arriving late (multipath) make it worse by causing fading.</p>
+<div class="fm">\[\text{bits per symbol}=\log_2(\text{number of dots})\qquad I=M\cos\varphi,\quad Q=M\sin\varphi\]</div>
+</div>
+<details class="ex"><summary>Work it out: data rate and one dot</summary><ol>
+<li>1 million symbols per second with 16-QAM: \(10^6\times\log_2 16=4\) Mbit/s. With 64-QAM: 6 Mbit/s.</li>
+<li>Dot at \(I=3,\ Q=1\): size \(M=\sqrt{3^2+1^2}=\sqrt{10}\approx3.16\), angle \(\varphi=\tan^{-1}\frac13\approx18.4^\circ\).</li>
+<li>The wave sent is \(I\cos2\pi ft-Q\sin2\pi ft=M\cos(2\pi ft+\varphi)\), by the cosine addition rule.</li>
+</ol></details>
+</div>
+</div></section>
+</main>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>try{renderMathInElement(document.querySelector('main'),{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})}catch(e){console.error(e)}</script>
+<footer class="band"><div class="wrap">Built from the course slides (IUT Fall 2026). No slides for week 8 were in the set. Animations pause when off screen and stop if your system asks for reduced motion. Source and issues: <a href="https://github.com/ubaydullohpulat/signals-and-systems-catchup" style="color:var(--blue)">github.com/ubaydullohpulat/signals-and-systems-catchup</a>.</div></footer>
+
+<script>
+{
+const D=Math.PI*2,S=Math.sin,C=Math.cos,E=Math.exp;
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+let K={};
+const pal=()=>{for(const n of['ink','mut','red','blue','rule','bg'])probe.style.color=`var(--${n})`,K[n]=getComputedStyle(probe).color;};
+pal();setInterval(pal,800);
+const al=(c,a)=>c.replace('rgb(','rgba(').replace(')',`,${a})`);
+const ease=p=>p<0?0:p>1?1:p*p*(3-2*p);
+function pan(c,x,y,w,h,x0,x1,y0,y1,ax=true){const o={X:v=>x+(v-x0)/(x1-x0)*w,Y:v=>y+h-(v-y0)/(y1-y0)*h,x,y,w,h};if(ax){c.strokeStyle=K.mut;c.lineWidth=1;c.beginPath();c.moveTo(x,o.Y(0));c.lineTo(x+w,o.Y(0));c.stroke();if(x0<0&&x1>0){c.strokeStyle=K.rule;c.beginPath();c.moveTo(o.X(0),y);c.lineTo(o.X(0),y+h);c.stroke();}}return o;}
+function ln(c,o,f,a,b,col,lw=2,n=300,dash){c.strokeStyle=col;c.lineWidth=lw;c.setLineDash(dash||[]);c.beginPath();for(let i=0;i<=n;i++){const v=a+(b-a)*i/n,X=o.X(v),Y=o.Y(f(v));i?c.lineTo(X,Y):c.moveTo(X,Y);}c.stroke();c.setLineDash([]);}
+function fill(c,o,f,a,b,col,n=300){c.fillStyle=col;c.beginPath();c.moveTo(o.X(a),o.Y(0));for(let i=0;i<=n;i++){const v=a+(b-a)*i/n;c.lineTo(o.X(v),o.Y(f(v)));}c.lineTo(o.X(b),o.Y(0));c.fill();}
+function st(c,o,n,v,col,r=3.5){const X=o.X(n);c.strokeStyle=col;c.fillStyle=col;c.lineWidth=2;c.beginPath();c.moveTo(X,o.Y(0));c.lineTo(X,o.Y(v));c.stroke();c.beginPath();c.arc(X,o.Y(v),r,0,D);c.fill();}
+function tx(c,s,x,y,col,al2='left',sz=14,it){c.fillStyle=col||K.ink;c.font=`${it?'italic ':''}${sz}px Literata,Georgia,serif`;c.textAlign=al2;c.textBaseline='alphabetic';c.fillText(s,x,y);}
+function rnd(seed){let s=seed;return()=>(s=s*16807%2147483647)/2147483647;}
+
+const A={};
+A.hero=(c,W,H,t)=>{const cx=Math.min(W*.2,190),cy=H/2,R=Math.min(H*.3,W*.12),ks=[1,3,5,7,9,11],th=t*1.3;let x=cx,y=cy;
+ for(const k of ks){const r=R*4/(Math.PI*k);c.strokeStyle=al(K.blue,.45);c.lineWidth=1.2;c.beginPath();c.arc(x,y,r,0,D);c.stroke();const nx=x+r*C(k*th),ny=y-r*S(k*th);c.strokeStyle=K.blue;c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.lineTo(nx,ny);c.stroke();x=nx;y=ny;}
+ const x0=cx+R*1.9,sp=0.022;c.strokeStyle=al(K.ink,.4);c.setLineDash([4,4]);c.beginPath();c.moveTo(x,y);c.lineTo(x0,y);c.stroke();c.setLineDash([]);
+ c.strokeStyle=K.red;c.lineWidth=2.6;c.beginPath();for(let u=0;x0+u<W-16;u+=2){const a=th-u*sp;let v=0;for(const k of ks)v+=R*4/(Math.PI*k)*S(k*a);u?c.lineTo(x0+u,cy-v):c.moveTo(x0+u,cy-v);}c.stroke();
+ c.fillStyle=K.red;c.beginPath();c.arc(x0,y,5,0,D);c.fill();
+ tx(c,'six spinning circles, k = 1, 3, 5, 7, 9, 11',16,H-16,K.mut);tx(c,'their sum: almost a square wave',W-16,28,K.red,'right');};
+
+A.sample=(c,W,H,t)=>{const o=pan(c,24,40,W-48,H-74,0,1,-1.3,1.3),f=v=>.9*S(D*2*v)+.3*S(D*5*v),Ns=[4,6,8,12,16,24,40],N=Ns[Math.floor(t/1.6)%Ns.length];
+ ln(c,o,f,0,1,al(K.ink,.35),2);for(let i=0;i<=N;i++)st(c,o,i/N,f(i/N),K.red);
+ tx(c,'x(t): faint line      x[n]: red dots',24,26,K.ink);tx(c,`${N} samples per window`,W-24,H-12,K.red,'right');};
+
+A.energy=(c,W,H,t)=>{const f=v=>1.1*E(-(((v-.35)/.13)**2))+.7*E(-(((v-.72)/.07)**2)),g=v=>f(v)**2,o=pan(c,24,40,W-48,H-80,0,1,0,1.35),ks=[4,8,16,32,64,128],N=ks[Math.floor(t/1.4)%ks.length],d=1/N;let s=0;
+ c.fillStyle=al(K.blue,.25);c.strokeStyle=al(K.blue,.8);c.lineWidth=1;for(let k=0;k<N;k++){const v=g((k+.5)*d);s+=v*d;const X=o.X(k*d),w=o.X(d)-o.X(0);c.fillRect(X,o.Y(v),w,o.Y(0)-o.Y(v));if(N<=32)c.strokeRect(X,o.Y(v),w,o.Y(0)-o.Y(v));}
+ ln(c,o,g,0,1,K.red,2.4);tx(c,'|x(t)|² and blocks under it',24,26,K.ink);tx(c,`${N} blocks, width Δ = 1/${N}`,24,H-14,K.mut);tx(c,`sum ≈ ${s.toFixed(4)}`,W-24,H-14,K.blue,'right');};
+
+A.trans=(c,W,H,t)=>{const g=v=>v<0?0:v<1?v:v<2?1:0,M=[['x(t − 2): delay by 2',1,-2],['x(−t): mirror',-1,0],['x(2t): squeeze',2,0],['x(t/2): stretch',.5,0],['x(−2t + 2): shift, then flip and squeeze',-2,2]],i=Math.floor(t/3)%M.length,p=ease((t%3)/1.4),m=M[i],inv=1+(1/m[1]-1)*p,a=Math.abs(inv)<.02?50:1/inv,b=m[2]*p,o=pan(c,24,46,W-48,H-90,-4.5,5,-.3,1.4);
+ for(let k=-4;k<=5;k++){c.fillStyle=K.mut;tx(c,String(k),o.X(k),o.Y(0)+18,K.mut,'center',13);}
+ ln(c,o,g,-4.5,5,al(K.ink,.5),1.5,500,[5,5]);ln(c,o,v=>g(a*v+b),-4.5,5,K.red,2.8,600);tx(c,m[0],24,28,K.red);};
+
+A.evenodd=(c,W,H,t)=>{const x=v=>v>=0?E(-v/1.2):0,ev=v=>(x(v)+x(-v))/2,od=v=>(x(v)-x(-v))/2,h3=(H-30)/3,tau=1.6+1.1*S(t*1.1),rows=[['x(t)',x,K.ink],['even part',ev,K.blue],['odd part',od,K.red]];
+ rows.forEach((r,i)=>{const o=pan(c,24,12+i*h3,W-48,h3-18,-4,4,-.65,1.05);ln(c,o,r[1],-4,4,r[2],2.3,400);tx(c,r[0],W-24,24+i*h3,r[2],'right');
+  if(i){const a=r[1](tau),b=r[1](-tau);c.setLineDash([3,4]);c.strokeStyle=al(r[2],.7);c.lineWidth=1;c.beginPath();c.moveTo(o.X(-tau),o.Y(b));c.lineTo(o.X(tau),o.Y(a));c.stroke();c.setLineDash([]);for(const[v,yv]of[[tau,a],[-tau,b]]){c.fillStyle=r[2];c.beginPath();c.arc(o.X(v),o.Y(yv),5,0,D);c.fill();}}});
+ tx(c,'dots at +t and −t',24,H-8,K.mut);};
+
+A.phasor=(c,W,H,t)=>{const seg=Math.floor(t/5)%3,s=t%5,r=[0,-.32,.3][seg],amp=u=>seg==0?.85:seg==1?E(r*u):.24*E(r*u),w=D*.7,R=Math.min(H*.34,W*.18),cx=24+R,cy=H/2+6;
+ c.strokeStyle=K.rule;c.lineWidth=1;c.beginPath();c.arc(cx,cy,R,0,D);c.stroke();c.beginPath();c.moveTo(cx-R-6,cy);c.lineTo(cx+R+6,cy);c.moveTo(cx,cy-R-6);c.lineTo(cx,cy+R+6);c.stroke();
+ c.strokeStyle=al(K.blue,.5);c.lineWidth=1.3;c.beginPath();for(let u=0;u<=s;u+=.02){const X=cx+R*amp(u)*C(w*u),Y=cy-R*amp(u)*S(w*u);u?c.lineTo(X,Y):c.moveTo(X,Y);}c.stroke();
+ const px=cx+R*amp(s)*C(w*s),py=cy-R*amp(s)*S(w*s);c.strokeStyle=K.blue;c.lineWidth=2.5;c.beginPath();c.moveTo(cx,cy);c.lineTo(px,py);c.stroke();
+ const x0=cx+R+28,pw=W-24-x0;c.strokeStyle=K.rule;c.beginPath();c.moveTo(x0,cy);c.lineTo(x0+pw,cy);c.stroke();
+ c.setLineDash([3,4]);c.strokeStyle=al(K.ink,.5);c.beginPath();c.moveTo(px,py);c.lineTo(x0+pw*s/5,py);c.stroke();c.setLineDash([]);
+ c.strokeStyle=K.red;c.lineWidth=2.4;c.beginPath();for(let u=0;u<=s;u+=.02){const X=x0+pw*u/5,Y=cy-R*amp(u)*S(w*u);u?c.lineTo(X,Y):c.moveTo(X,Y);}c.stroke();
+ tx(c,['r = 0: steady circle','r < 0: spiral in, wave decays','r > 0: spiral out, wave grows'][seg],24,24,K.ink);tx(c,'imaginary part = sin',W-24,H-12,K.red,'right');};
+
+A.wrap=(c,W,H,t)=>{const w0=((t*.09)%1)*D,o=pan(c,24,44,W-48,H-80,-.5,24.5,-1.25,1.25);ln(c,o,v=>C(w0*v),-.5,24.5,al(K.ink,.25),1.5,600);for(let n=0;n<=24;n++)st(c,o,n,C(w0*n),K.red,3.2);
+ const q=w0/Math.PI;tx(c,`ω₀ = ${q.toFixed(2)}π`,24,28,K.red,'left',16);tx(c,q<.15||q>1.85?'looks almost constant':Math.abs(q-1)<.12?'fastest possible: +1, −1, +1 …':q<1?'getting faster':'slowing down again',W-24,28,K.mut,'right');};
+
+A.impulse=(c,W,H,t)=>{const k=Math.floor(t/1.2)%6,d=1.4/2**k,h1=(H-40)*.55,o=pan(c,24,30,W-48,h1-20,-1.6,1.6,0,6),hh=1/d;
+ c.fillStyle=al(K.red,.25);c.strokeStyle=K.red;c.lineWidth=2;const top=Math.min(hh,6);c.fillRect(o.X(-d/2),o.Y(top),o.X(d/2)-o.X(-d/2),o.Y(0)-o.Y(top));c.strokeRect(o.X(-d/2),o.Y(top),o.X(d/2)-o.X(-d/2),o.Y(0)-o.Y(top));
+ if(hh>6){c.fillStyle=K.red;c.beginPath();c.moveTo(o.X(0)-7,o.Y(6)+8);c.lineTo(o.X(0)+7,o.Y(6)+8);c.lineTo(o.X(0),o.Y(6)-4);c.fill();}
+ tx(c,`width Δ = ${d.toFixed(3)}, height 1/Δ = ${hh.toFixed(1)}, area = 1`,24,20,K.ink);
+ const o2=pan(c,24,h1+30,W-48,H-h1-56,-1.6,1.6,0,1.2);ln(c,o2,v=>v<-d/2?0:v>d/2?1:(v+d/2)/d,-1.6,1.6,K.blue,2.6,500);tx(c,'running area → step u(t)',W-24,H-10,K.blue,'right');};
+
+A.props=(c,W,H,t)=>{const xs=[0,1,2,1.5,.5,-.8,-1.2,.3,1.4,.8,-.4,.6,1.1,-.2,.4],x=n=>xs[n]??0,Sy=[['y[n] = 2·x[n]','memoryless, causal',[0],n=>2*x(n)],['y[n] = x[n] + x[n − 1]','has memory, causal',[-1,0],n=>x(n)+x(n-1)],['y[n] = x[n + 1]','needs the future: not causal',[1],n=>x(n+1)]],
+ si=Math.floor(t/6)%3,sy=Sy[si],nn=Math.min(14,Math.floor((t%6)/.36)),hh=(H-56)/2,o1=pan(c,24,34,W-48,hh-10,-.6,14.6,-1.5,2.2),o2=pan(c,24,46+hh,W-48,hh-10,-.6,14.6,-3,4.5);
+ const us=sy[2],lo=Math.min(...us)+nn,hi=Math.max(...us)+nn;c.fillStyle=al(K.blue,.18);c.fillRect(o1.X(lo-.45),o1.y,o1.X(hi+.45)-o1.X(lo-.45),o1.h);
+ for(let n=0;n<15;n++)st(c,o1,n,x(n),K.red,3);for(let n=0;n<=nn;n++)st(c,o2,n,sy[3](n),n==nn?K.blue:al(K.blue,.6),3);
+ tx(c,sy[0],24,22,K.ink,'left',15);tx(c,sy[1],W-24,22,K.blue,'right');tx(c,'input',W-24,o1.y+o1.h+14,K.red,'right',13);tx(c,'output',W-24,H-6,K.blue,'right',13);};
+
+A.convsum=(c,W,H,t)=>{const xv=[1,2,.5],hv=[1,.5,.25],y=n=>{let s=0;for(let k=0;k<3;k++){const j=n-k;if(j>=0&&j<3)s+=xv[k]*hv[j];}return s;},T=1.4,step=Math.floor(t/T)%9,n=step-2,fr=ease(((t%T)/T)/.5),pos=n-1+fr,ph=(H-60)/3,X0=-4.5,X1=7.5;
+ const o1=pan(c,24,28,W-48,ph-8,X0,X1,0,2.3),o2=pan(c,24,38+ph,W-48,ph-14,X0,X1,0,2.3),o3=pan(c,24,40+2*ph,W-48,ph-4,X0,X1,0,3);
+ for(let k=0;k<3;k++)st(c,o1,k-.08,xv[k],K.red,3.5);for(let j=0;j<3;j++)st(c,o1,pos-j+.08,hv[j],K.blue,3.5);
+ if(fr>=1){for(let k=0;k<3;k++){const j=n-k;if(j>=0&&j<3)st(c,o2,k,xv[k]*hv[j],K.ink,3.5);}}
+ for(let m=-2;m<=(fr>=1?n:n-1);m++)st(c,o3,m,y(m),m==n&&fr>=1?K.red:al(K.ink,.55),3.5);
+ for(let k=-4;k<=7;k++)tx(c,String(k),o3.X(k),H-4,K.mut,'center',13);
+ tx(c,'x[k] red, h[n − k] blue (flipped, sliding)',24,18,K.ink);tx(c,'products',W-24,o2.y+12,K.ink,'right',13);tx(c,fr>=1?`y[${n}] = ${y(n).toFixed(2)}`:'sliding…',W-24,o3.y+12,K.red,'right',15);};
+
+A.stair=(c,W,H,t)=>{const f=v=>.6+.5*S(D*v*1.3)+.3*S(D*v*3.1+1),o=pan(c,24,40,W-48,H-78,0,1,0,1.5),ks=[3,5,8,14,24,48,96],N=ks[Math.floor(t/1.3)%ks.length],d=1/N;
+ c.fillStyle=al(K.red,.18);c.strokeStyle=al(K.red,.8);c.lineWidth=1;for(let k=0;k<N;k++){const v=f(k*d),X=o.X(k*d),w=o.X(d)-o.X(0);c.fillRect(X,o.Y(v),w,o.Y(0)-o.Y(v));if(N<30)c.strokeRect(X,o.Y(v),w,o.Y(0)-o.Y(v));}
+ ln(c,o,f,0,1,K.ink,2.2);tx(c,'staircase of pulses, height x(kΔ)',24,26,K.ink);tx(c,`Δ = 1/${N}  →  0`,W-24,H-12,K.red,'right');};
+
+A.convint=(c,W,H,t)=>{const tau=.6,xr=v=>v>=0&&v<=1?1:0,h=u=>u>=0?E(-u/tau):0,yy=s=>s<0?0:s<1?tau*(1-E(-s/tau)):tau*(E(-(s-1)/tau)-E(-s/tau)),tt=-.8+((t*.55)%4.4),hh=(H-56)/2;
+ const o1=pan(c,24,30,W-48,hh-10,-1.2,3.6,0,1.25),o2=pan(c,24,46+hh,W-48,hh-10,-1.2,3.6,0,.55);
+ fill(c,o1,v=>xr(v)*h(tt-v),-1.2,3.6,al(K.ink,.22),500);ln(c,o1,xr,-1.2,3.6,K.red,2.4,500);ln(c,o1,v=>h(tt-v),-1.2,3.6,K.blue,2.2,500);
+ ln(c,o2,yy,-1.2,Math.max(-1.2,tt),K.ink,2.6,300);c.fillStyle=K.ink;c.beginPath();c.arc(o2.X(tt),o2.Y(yy(tt)),4.5,0,D);c.fill();
+ tx(c,'x(τ) red, h(t − τ) blue, shaded = overlap area',24,20,K.ink);tx(c,`y(t), now t = ${tt.toFixed(2)}`,W-24,H-8,K.ink,'right');};
+
+A.fs=(c,W,H,t)=>{const Kmax=1+2*(Math.floor(t/.8)%16),wide=W>520,tw=wide?W*.66:W-48,sq=v=>S(D*v)>=0?1:-1,ps=v=>{let s=0;for(let k=1;k<=Kmax;k+=2)s+=4/(Math.PI*k)*S(D*k*v);return s;};
+ const o=pan(c,24,40,tw-24,wide?H-80:(H-60)*.62,-.5,1.5,-1.45,1.45);ln(c,o,sq,-.5,1.5,al(K.ink,.45),1.4,800,[5,5]);ln(c,o,v=>4/(Math.PI*Kmax)*S(D*Kmax*v),-.5,1.5,al(K.blue,.6),1.3,800);ln(c,o,ps,-.5,1.5,K.red,2.5,900);
+ tx(c,`harmonics used: 1, 3, … ${Kmax}`,24,26,K.red);
+ const bx=wide?tw+12:24,by=wide?40:o.y+o.h+26,bw=wide?W-bx-24:W-48,bh=wide?H-80:H-by-24,ob=pan(c,bx,by,bw,bh,0,32,0,1.4);
+ for(let k=1;k<=31;k+=2)st(c,ob,k,4/(Math.PI*k),k<=Kmax?(k==Kmax?K.blue:K.ink):al(K.ink,.15),2.5);tx(c,'size of each harmonic: 4/(πk)',bx+bw,by-6,K.mut,'right',13);};
+
+A.filter=(c,W,H,t)=>{const comp=[[1,1],[3,.6],[7,.45],[11,.35]],wc=6.5+5.8*S(t*.6),hs=(H-60)*.4,o1=pan(c,24,34,W-48,hs,0,13,0,1.15);
+ c.fillStyle=al(K.blue,.14);c.fillRect(o1.X(0),o1.y,o1.X(wc)-o1.X(0),o1.h);c.strokeStyle=K.blue;c.lineWidth=2;c.beginPath();c.moveTo(o1.X(0),o1.Y(1.08));c.lineTo(o1.X(wc),o1.Y(1.08));c.lineTo(o1.X(wc),o1.Y(0));c.stroke();
+ for(const[k,a]of comp)st(c,o1,k,a,k<wc?K.red:al(K.ink,.25),4);tx(c,'spectrum, blue box = ideal lowpass H(jω)',24,22,K.ink);tx(c,`cutoff ωc = ${wc.toFixed(1)}`,W-24,22,K.blue,'right');
+ const o2=pan(c,24,54+hs+10,W-48,H-hs-90,0,D*1.5,-2.4,2.4),xin=v=>comp.reduce((s,[k,a])=>s+a*S(k*v),0),yo=v=>comp.reduce((s,[k,a])=>s+(k<wc?a*S(k*v):0),0);
+ ln(c,o2,xin,0,D*1.5,al(K.ink,.3),1.4,700);ln(c,o2,yo,0,D*1.5,K.red,2.5,700);tx(c,'input faint, output red',W-24,H-10,K.mut,'right');};
+
+A.map=(c,W,H,t)=>{const bw=Math.min(110,(W-80)/3.4),y1=H*.3,y2=H*.74,xs=[24+bw/2,W/2,W-24-bw/2],bh=44,lab1=['x(t)','h(t)','y(t)'],lab2=['X(jω)','H(jω)','Y(jω)'];
+ const box=(x,y,s,col,fillc)=>{c.fillStyle=fillc;c.strokeStyle=col;c.lineWidth=2;c.beginPath();c.roundRect(x-bw/2,y-bh/2,bw,bh,6);c.fill();c.stroke();tx(c,s,x,y+5,col,'center',15,true);};
+ c.strokeStyle=K.mut;c.lineWidth=1.5;for(const y of[y1,y2]){c.beginPath();c.moveTo(xs[0]+bw/2,y);c.lineTo(xs[2]-bw/2,y);c.stroke();}
+ for(let i=0;i<3;i+=2){c.setLineDash([4,4]);c.beginPath();c.moveTo(xs[i],y1+bh/2);c.lineTo(xs[i],y2-bh/2);c.stroke();c.setLineDash([]);}
+ lab1.forEach((s,i)=>box(xs[i],y1,s,i==1?K.blue:K.red,K.bg));lab2.forEach((s,i)=>box(xs[i],y2,s,i==1?K.blue:K.red,K.bg));
+ tx(c,'convolve  *',(xs[0]+xs[1])/2+bw/4,y1-bh/2-8,K.ink,'center',14);tx(c,'multiply  ×',(xs[0]+xs[1])/2+bw/4,y2-bh/2-8,K.ink,'center',14);
+ tx(c,'Fourier',xs[0]+8,(y1+y2)/2+5,K.mut,'left',13);tx(c,'inverse',xs[2]-8,(y1+y2)/2+5,K.mut,'right',13);
+ const p=(t*.25)%1,path=[[xs[0],y1],[xs[0],y2],[xs[2],y2],[xs[2],y1]],L=[y2-y1,xs[2]-xs[0],y2-y1],tot=L[0]+L[1]+L[2];let d=p*tot,i=0;while(i<2&&d>L[i]){d-=L[i];i++;}const a=path[i],b=path[i+1],q=d/L[i];
+ c.fillStyle=K.red;c.beginPath();c.arc(a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q,6,0,D);c.fill();};
+
+A.ortho=(c,W,H,t)=>{const f=v=>S(D*v)+.5*S(D*3*v),k=1+Math.floor(t/2.6)%4,pr=v=>S(D*k*v),pd=v=>f(v)*pr(v),bk=[1,0,.5,0][k-1],hh=(H-60)/2;
+ const o1=pan(c,24,32,W-48,hh-8,0,1,-1.6,1.6),o2=pan(c,24,52+hh,W-48,hh-8,0,1,-1.6,1.6);ln(c,o1,f,0,1,K.red,2.4);ln(c,o1,pr,0,1,K.blue,1.8,300,[6,4]);
+ fill(c,o2,v=>Math.max(0,pd(v)),0,1,al(K.red,.35),400);fill(c,o2,v=>Math.min(0,pd(v)),0,1,al(K.blue,.35),400);ln(c,o2,pd,0,1,K.ink,1.8,400);
+ tx(c,`f(t) = sin ω₀t + 0.5 sin 3ω₀t,  probe = sin ${k}ω₀t`,24,22,K.ink);tx(c,`f × probe: area gives b${k} = ${bk}`,W-24,H-8,bk?K.red:K.mut,'right',15);};
+
+A.ft=(c,W,H,t)=>{const Ts=[4,8,16,32],T=Ts[Math.floor(t/2.6)%4],w0=D/T,hh=(H-60)*.36,o1=pan(c,24,30,W-48,hh,-17,17,0,1.3);
+ c.fillStyle=al(K.red,.3);c.strokeStyle=K.red;c.lineWidth=2;for(let m=-6;m<=6;m++){const cxp=m*T;if(cxp-1>17||cxp+1<-17)continue;const a=Math.max(-17,cxp-1),b=Math.min(17,cxp+1);c.fillRect(o1.X(a),o1.Y(1),o1.X(b)-o1.X(a),o1.Y(0)-o1.Y(1));}
+ tx(c,`pulse of width 2 repeated every T = ${T}`,24,20,K.ink);
+ const o2=pan(c,24,58+hh,W-48,H-hh-90,-12,12,-.6,2.2),env=v=>Math.abs(v)<1e-6?2:2*S(v)/v;ln(c,o2,env,-12,12,al(K.ink,.5),1.4,600,[5,4]);
+ for(let k=-80;k<=80;k++){const wv=k*w0;if(Math.abs(wv)>12)continue;st(c,o2,wv,env(wv),K.blue,T>16?2:3);}
+ tx(c,`T·a_k sit every 2π/T = ${w0.toFixed(2)} apart`,W-24,H-10,K.blue,'right');};
+
+A.mod=(c,W,H,t)=>{const w0=1.5+6*(.5-.5*C(t*.5)),s=v=>.8+.5*C(.7*v)+.3*S(1.3*v),hh=(H-60)*.45,o1=pan(c,24,28,W-48,hh,0,16,-1.8,1.8);
+ ln(c,o1,s,0,16,al(K.ink,.45),1.4,300,[5,4]);ln(c,o1,v=>-s(v),0,16,al(K.ink,.45),1.4,300,[5,4]);ln(c,o1,v=>s(v)*C(w0*v),0,16,K.red,1.8,900);
+ tx(c,'s(t)·cos(ω₀t), dashed = envelope s(t)',24,18,K.ink);
+ const o2=pan(c,24,50+hh+10,W-48,H-hh-86,-10,10,0,1.15),tri=(v,cx,a)=>Math.max(0,a*(1-Math.abs(v-cx)/1.5));
+ ln(c,o2,v=>tri(v,0,1),-10,10,al(K.ink,.35),1.5,600,[4,4]);fill(c,o2,v=>tri(v,w0,.5)+tri(v,-w0,.5),-10,10,al(K.blue,.3),800);ln(c,o2,v=>tri(v,w0,.5)+tri(v,-w0,.5),-10,10,K.blue,2.3,800);
+ tx(c,`spectrum: two half copies at ±ω₀ = ±${w0.toFixed(1)}`,W-24,H-8,K.blue,'right');};
+
+A.dft=(c,W,H,t)=>{const N=8,xf=u=>S(D*u)+.5*S(D*2*u+3*Math.PI/4),xn=[...Array(N)].map((_,n)=>xf(n/N)),m=Math.floor(t/2.2)%N,X=mm=>{let re=0,im=0;for(let n=0;n<N;n++){re+=xn[n]*C(D*n*mm/N);im-=xn[n]*S(D*n*mm/N);}return[re,im];},hh=(H-60)*.52;
+ const o1=pan(c,24,30,W-48,hh,-.3,7.6,-1.7,1.7);ln(c,o1,v=>xf(v/N),-.3,7.6,al(K.ink,.3),1.4,400);ln(c,o1,v=>C(D*m*v/N),-.3,7.6,al(K.blue,.7),1.5,400,[6,4]);for(let n=0;n<N;n++)st(c,o1,n,xn[n],K.red,3.5);
+ tx(c,`8 samples (red), test cosine with m = ${m} cycles (blue)`,24,20,K.ink);
+ const o2=pan(c,24,62+hh,W-48,H-hh-96,-.6,7.6,0,4.6),bw=(o2.X(1)-o2.X(0))*.5;
+ for(let k=0;k<=m;k++){const[re,im]=X(k),mg=Math.hypot(re,im);c.fillStyle=k==m?K.red:al(K.ink,.55);c.fillRect(o2.X(k)-bw/2,o2.Y(mg),bw,o2.Y(0)-o2.Y(mg));tx(c,mg.toFixed(1),o2.X(k),o2.Y(mg)-5,k==m?K.red:K.mut,'center',13);}
+ for(let k=0;k<N;k++)tx(c,`${k}k`,o2.X(k),H-6,K.mut,'center',13);const[re,im]=X(m);tx(c,`X(${m}) = ${re.toFixed(2)} ${im<0?'−':'+'} j${Math.abs(im).toFixed(2)}`,W-24,o2.y+4,K.red,'right');};
+
+A.leak=(c,W,H,t)=>{const N=64,per=10,win=Math.floor(t/per)%2==1,ph=(t%per)/per,kc=3+.4*(.5-.5*C(ph*D)),w=n=>win?.5-.5*C(D*n/N):1,xs=[...Array(N)].map((_,n)=>S(D*kc*n/N)*w(n)),sw=xs.reduce((s,_,n)=>s+w(n),0),hh=(H-60)*.42;
+ const o1=pan(c,24,30,W-48,hh,-1,64,-1.15,1.15);if(win){ln(c,o1,w,0,63,al(K.blue,.6),1.4,200,[5,4]);ln(c,o1,v=>-w(v),0,63,al(K.blue,.6),1.4,200,[5,4]);}for(let n=0;n<N;n++)st(c,o1,n,xs[n],K.red,2);
+ tx(c,`${kc.toFixed(2)} cycles in 64 samples, ${win?'Hanning window':'no window (rectangular)'}`,24,20,win?K.blue:K.ink);
+ const o2=pan(c,24,62+hh,W-48,H-hh-96,-.7,15.7,0,1.1),bw=(o2.X(1)-o2.X(0))*.6;for(let m=0;m<16;m++){let re=0,im=0;for(let n=0;n<N;n++){re+=xs[n]*C(D*n*m/N);im-=xs[n]*S(D*n*m/N);}const mg=Math.hypot(re,im)/(sw/2);c.fillStyle=Math.abs(m-kc)<.6?K.red:al(K.ink,.55);c.fillRect(o2.X(m)-bw/2,o2.Y(mg),bw,o2.Y(0)-o2.Y(mg));}
+ for(let m=0;m<16;m+=W<520?3:1)tx(c,String(m),o2.X(m),H-6,K.mut,'center',13);tx(c,'DFT bins 0..15',W-24,o2.y+4,K.mut,'right');};
+
+A.fir=(c,W,H,t)=>{const r=rnd(42),L=40,xs=[...Array(L)].map((_,i)=>8+6*(i>15&&i<26?1:0)+ (r()-.5)*7),nn=4+Math.floor((t*4)%(L-4)),y=i=>{let s=0;for(let k=0;k<5;k++)s+=xs[i-k];return s/5;},o=pan(c,24,36,W-48,H-74,-1,L,0,20);
+ c.fillStyle=al(K.blue,.16);c.fillRect(o.X(nn-4.5),o.y,o.X(nn+.5)-o.X(nn-4.5),o.h);for(let i=0;i<L;i++)st(c,o,i,xs[i],i>nn-5&&i<=nn?K.red:al(K.red,.4),2.6);
+ c.strokeStyle=K.blue;c.lineWidth=2.8;c.beginPath();for(let i=4;i<=nn;i++){i==4?c.moveTo(o.X(i),o.Y(y(i))):c.lineTo(o.X(i),o.Y(y(i)));}c.stroke();
+ tx(c,'cars per minute (dots) and 5-minute average (blue line)',24,22,K.ink);tx(c,`y(${nn}) = ${y(nn).toFixed(1)}`,W-24,H-12,K.blue,'right');tx(c,'minutes →',24,H-12,K.mut);};
+
+A.keying=(c,W,H,t)=>{const bits=[1,0,1,1,0,0,1,0],M=['ASK: amplitude','FSK: frequency','PSK: phase'],mi=Math.floor(t/5)%3,rev=Math.min(1,(t%5)/3.5),nb=bits.length,hb=34;
+ const ob=pan(c,24,30,W-48,hb,0,nb,0,1.2,false);c.strokeStyle=K.ink;c.lineWidth=2;c.beginPath();for(let i=0;i<nb;i++){const y=ob.Y(bits[i]);i?c.lineTo(ob.X(i),y):c.moveTo(ob.X(i),y);c.lineTo(ob.X(i+1),y);}c.stroke();
+ for(let i=0;i<nb;i++)tx(c,String(bits[i]),ob.X(i+.5),ob.Y(.5)+5,K.mut,'center',13);
+ const o=pan(c,24,82,W-48,H-110,0,nb,-1.3,1.3),sig=v=>{const b=bits[Math.min(nb-1,Math.floor(v))];return mi==0?(b?1:.2)*S(D*3*v):mi==1?S(D*(b?4:2)*v):S(D*3*v+(b?0:Math.PI));};
+ ln(c,o,sig,0,nb*rev,K.red,2.2,1200);tx(c,M[mi],24,20,K.red,'left',15);tx(c,'bits',W-24,20,K.mut,'right');};
+
+A.qam=(c,W,H,t)=>{const q16=Math.floor(t/8)%2==1,L=q16?[-3,-1,1,3]:[-1,1],pts=[];for(const i of L)for(const q of L)pts.push([i,q]);const sc=Math.min(W,H*1.2)/(q16?9:5.5),cx=W/2,cy=H/2+6,r=rnd(7);
+ c.strokeStyle=K.rule;c.lineWidth=1;c.beginPath();c.moveTo(24,cy);c.lineTo(W-24,cy);c.moveTo(cx,24);c.lineTo(cx,H-10);c.stroke();tx(c,'I',W-24,cy-6,K.mut,'right');tx(c,'Q',cx+8,34,K.mut);
+ for(const[i,q]of pts){c.fillStyle=al(K.blue,.3);for(let k=0;k<14;k++){c.beginPath();c.arc(cx+(i+(r()-.5)*.55)*sc,cy-(q+(r()-.5)*.55)*sc,1.6,0,D);c.fill();}c.fillStyle=K.blue;c.beginPath();c.arc(cx+i*sc,cy-q*sc,4,0,D);c.fill();}
+ const k=Math.floor(t/.9)%pts.length,[pi,pq]=pts[(k*7)%pts.length];c.strokeStyle=K.red;c.lineWidth=2.6;c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+pi*sc,cy-pq*sc);c.stroke();c.fillStyle=K.red;c.beginPath();c.arc(cx+pi*sc,cy-pq*sc,6,0,D);c.fill();
+ const nb=q16?4:2,code=((k*7)%pts.length).toString(2).padStart(nb,'0');tx(c,q16?'16-QAM: 16 dots, 4 bits each':'QPSK: 4 dots, 2 bits each',24,24,K.ink,'left',15);tx(c,`sending ${code}`,24,H-12,K.red);};
+
+// ---- focused animations: one per clickable phrase ("topic:mode") ----
+const sig1=v=>.9*S(D*2*v)+.3*S(D*5*v);
+const vline=(c,o,v,col)=>{c.strokeStyle=col;c.lineWidth=1.5;c.setLineDash([4,4]);c.beginPath();c.moveTo(o.X(v),o.y);c.lineTo(o.X(v),o.y+o.h);c.stroke();c.setLineDash([]);};
+const dot=(c,x,y,col,r=5)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,D);c.fill();};
+const arrow=(c,x1,y1,x2,y2,col,lw=2)=>{c.strokeStyle=col;c.fillStyle=col;c.lineWidth=lw;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();const a=Math.atan2(y2-y1,x2-x1);c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-9*C(a-.4),y2-9*S(a-.4));c.lineTo(x2-9*C(a+.4),y2-9*S(a+.4));c.fill();};
+const cyc=(t,T)=>((t%T)+T)%T/T;
+
+A['sample:cont']=(c,W,H,t)=>{const o=pan(c,24,40,W-48,H-74,0,1,-1.3,1.3),p=cyc(t,4);ln(c,o,sig1,0,1,al(K.ink,.15),1.5);ln(c,o,sig1,0,Math.max(p,.001),K.ink,2.8);dot(c,o.X(p),o.Y(sig1(p)),K.red,6);
+ tx(c,'the pen never lifts: there is a value at every instant',24,26,K.ink);tx(c,`at t = ${p.toFixed(3)} s the value is ${sig1(p).toFixed(3)}`,W-24,H-12,K.red,'right');};
+A['sample:take']=(c,W,H,t)=>{const N=16,k=Math.floor(t/.6)%(N+1),o=pan(c,24,40,W-48,H-96,0,1,-1.3,1.3);ln(c,o,sig1,0,1,al(K.ink,.3),1.5);vline(c,o,k/N,K.blue);for(let i=0;i<=k;i++)st(c,o,i/N,sig1(i/N),K.red);
+ tx(c,'every T seconds: look at the line, write the number down',24,26,K.ink);const vals=[];for(let i=Math.max(0,k-4);i<=k;i++)vals.push(`x[${i}] = ${sig1(i/N).toFixed(2)}`);tx(c,'notebook: '+vals.join('   '),24,H-14,K.red,'left',13);};
+A['sample:rare']=(c,W,H,t)=>{const few=cyc(t,5)<.5,N=few?4:40,o=pan(c,24,40,W-48,H-74,0,1,-1.3,1.3);ln(c,o,sig1,0,1,al(K.ink,.3),1.5);c.strokeStyle=K.red;c.lineWidth=2;c.beginPath();for(let i=0;i<=N;i++){const X=o.X(i/N),Y=o.Y(sig1(i/N));i?c.lineTo(X,Y):c.moveTo(X,Y);}c.stroke();for(let i=0;i<=N;i++)dot(c,o.X(i/N),o.Y(sig1(i/N)),K.red,3.5);
+ tx(c,few?'only 4 looks: joining the dots gives the wrong shape':'40 looks: joining the dots gives the real shape back',24,26,few?K.red:K.ink);tx(c,'faint = the real signal',W-24,H-12,K.mut,'right');};
+
+A['energy:square']=(c,W,H,t)=>{const o=pan(c,24,44,W-48,H-84,0,2,-2.4,4.6),x=v=>2*S(D*v),p=ease((cyc(t,7)*7-1)/2.5);ln(c,o,x,0,2,al(K.ink,.35),1.4,300,[5,4]);const y=v=>(1-p)*x(v)+p*x(v)**2;ln(c,o,y,0,2,K.red,2.8,400);
+ for(const v of[.25,.75,1.25,1.75]){const X=o.X(v),y0=x(v),y1=y(v);dot(c,X,o.Y(y1),y0<0?K.blue:K.red,6);tx(c,p<.05?String(y0):p>.95?`${y0}×${y0} = 4`:'…',X,o.Y(y1)+(y1<0?24:-12),y0<0?K.blue:K.red,'center',14);}
+ tx(c,p<.5?'crests are +2, troughs are −2':'square every height: troughs flip up and count too',24,26,K.ink);tx(c,'dashed = the wave before squaring',W-24,H-12,K.mut,'right');};
+A['energy:area']=(c,W,H,t)=>{const f=v=>(1.1*E(-(((v-.35)/.13)**2))+.7*E(-(((v-.72)/.07)**2)))**2,o=pan(c,24,40,W-48,H-80,0,1,0,1.35),p=Math.min(1,cyc(t,6)*1.3);fill(c,o,f,0,Math.max(p,.001),al(K.blue,.35),300);ln(c,o,f,0,1,K.red,2.4);vline(c,o,p,K.blue);
+ let a=0;for(let i=0;i<400;i++){const v=p*(i+.5)/400;a+=f(v)*p/400;}tx(c,'add up the effort as time passes = paint the area',24,26,K.ink);tx(c,`area so far = ${a.toFixed(3)}`,W-24,H-14,K.blue,'right');};
+A['energy:power']=(c,W,H,t)=>{const w=D*1.5,T=.2+7.8*Math.min(1,cyc(t,8)*1.25),hh=(H-70)*.5,o=pan(c,24,34,W-48,hh,0,8,-1.2,1.2),En=T/2-S(2*w*T)/(4*w);
+ fill(c,o,v=>S(w*v)**2,0,T,al(K.blue,.3),500);ln(c,o,v=>S(w*v),0,8,K.red,2,600);vline(c,o,T,K.blue);tx(c,`watched for ${T.toFixed(1)} s`,24,24,K.ink);
+ const o2=pan(c,24,60+hh,W-48,H-hh-116,0,8,0,4.2);ln(c,o2,v=>v/2-S(2*w*v)/(4*w),0,T,K.blue,2.4,300);ln(c,o2,v=>v<.05?0:(v/2-S(2*w*v)/(4*w))/v*4,0.05,Math.max(T,.06),K.red,2.4,300);
+ tx(c,`energy (blue) keeps growing: ${En.toFixed(2)}`,24,H-30,K.blue,'left',14);tx(c,`power = energy ÷ time (red, ×4 to see it) settles: ${(En/T).toFixed(3)}`,24,H-10,K.red,'left',13);};
+
+const transM=(c,W,H,t,lab,at,bt)=>{const g=v=>v<0?0:v<1?v:v<2?1:0,p=ease(.5-.5*C(t*1.3)),inv=1+(1/at-1)*p,a=Math.abs(inv)<.02?50:1/inv,b=bt*p,o=pan(c,24,46,W-48,H-90,-4.5,5,-.3,1.4);
+ for(let k=-4;k<=5;k++)tx(c,String(k),o.X(k),o.Y(0)+18,K.mut,'center',13);ln(c,o,g,-4.5,5,al(K.ink,.5),1.5,500,[5,5]);ln(c,o,v=>g(a*v+b),-4.5,5,K.red,2.8,600);tx(c,lab,24,28,K.red);};
+A['trans:shift']=(c,W,H,t)=>transM(c,W,H,t,'play 2 seconds later: x(t − 2) slides right',1,-2);
+A['trans:flip']=(c,W,H,t)=>transM(c,W,H,t,'play backwards: x(−t) is the mirror image',-1,0);
+A['trans:speed']=(c,W,H,t)=>transM(c,W,H,t,'double speed: x(2t) is over in half the time',2,0);
+
+A['evenodd:period']=(c,W,H,t)=>{const x=v=>.8*S(D*v)+.4*S(D*2*v+1),o=pan(c,24,46,W-48,H-90,0,4,-1.4,1.4),k=Math.floor(t/1.2)%4;ln(c,o,x,0,4,al(K.ink,.4),1.5,500);
+ c.fillStyle=al(K.blue,.15);c.fillRect(o.X(k),o.y,o.X(1)-o.X(0),o.h);ln(c,o,x,k,k+1,K.red,3,200);arrow(c,o.X(k)+4,o.y+12,o.X(k+1)-4,o.y+12,K.blue);tx(c,'T',o.X(k+.5),o.y+30,K.blue,'center',15,true);
+ tx(c,'the same piece, T long, comes back again and again',24,28,K.ink);tx(c,`copy number ${k+1}`,W-24,H-12,K.red,'right');};
+const mirM=(c,W,H,t,odd)=>{const f=odd?v=>1.4*v*E(-(v*v)/1.4):v=>E(-((Math.abs(v)-1.4)**2)*2)+.6*E(-v*v*2),p=ease(.5-.5*C(t*1.1)),o=pan(c,24,46,W-48,H-90,-3,3,-1.2,1.3),sx=1-2*p,sy=odd?1-2*p:1;
+ ln(c,o,f,0,3,K.ink,2.6,300);c.strokeStyle=K.red;c.lineWidth=2.6;c.beginPath();for(let i=0;i<=300;i++){const v=3*i/300,X=o.X(v*sx),Y=o.Y(f(v)*sy);i?c.lineTo(X,Y):c.moveTo(X,Y);}c.stroke();
+ c.strokeStyle=K.blue;c.lineWidth=2;c.setLineDash([2,4]);c.beginPath();c.moveTo(o.X(0),o.y);c.lineTo(o.X(0),o.y+o.h);c.stroke();c.setLineDash([]);
+ tx(c,odd?'fold the right half over the mirror, then turn it upside down: odd':'fold the right half over the mirror: it lands exactly on the left: even',24,28,K.ink,'left',W<520?13:14);tx(c,'mirror at t = 0',o.X(0)+6,H-12,K.blue);};
+A['evenodd:mirror']=(c,W,H,t)=>mirM(c,W,H,t,false);
+A['evenodd:odd']=(c,W,H,t)=>mirM(c,W,H,t,true);
+
+A['phasor:shadow']=(c,W,H,t)=>{const R=Math.min(H*.3,W*.17),cx=24+R,cy=H/2,w=D*.4,a=w*t,px=cx+R*C(a),py=cy-R*S(a);c.strokeStyle=K.rule;c.lineWidth=1;c.beginPath();c.arc(cx,cy,R,0,D);c.moveTo(cx-R-6,cy);c.lineTo(cx+R+6,cy);c.stroke();
+ arrow(c,cx,cy,px,py,K.ink,2.5);c.strokeStyle=K.red;c.lineWidth=4;c.beginPath();c.moveTo(px,cy);c.lineTo(px,py);c.stroke();c.strokeStyle=K.blue;c.beginPath();c.moveTo(cx,cy+R+14);c.lineTo(px,cy+R+14);c.stroke();
+ const x0=cx+R+28,pw=W-24-x0;c.setLineDash([3,4]);c.strokeStyle=al(K.red,.6);c.lineWidth=1;c.beginPath();c.moveTo(px,py);c.lineTo(x0,py);c.stroke();c.setLineDash([]);
+ c.strokeStyle=K.red;c.lineWidth=2.4;c.beginPath();for(let u=0;u<=pw;u+=2){const Y=cy-R*S(a-u*.02);u?c.lineTo(x0+u,Y):c.moveTo(x0+u,Y);}c.stroke();
+ tx(c,'height of the tip (red) = sin; sideways part (blue) = cos',24,24,K.ink);tx(c,'the sine wave is the height, drawn over time',W-24,H-12,K.red,'right');};
+A['phasor:j']=(c,W,H,t)=>{const R=Math.min(H*.36,W*.3),cx=W/2,cy=H/2+8,k=Math.floor(t/1.8),f=ease(cyc(t,1.8)*1.8/1.2),a=(k+f)*Math.PI/2;c.strokeStyle=K.rule;c.lineWidth=1;c.beginPath();c.arc(cx,cy,R,0,D);c.moveTo(cx-R-10,cy);c.lineTo(cx+R+10,cy);c.moveTo(cx,cy-R-10);c.lineTo(cx,cy+R+10);c.stroke();
+ const L=['1','j','−1','−j'];L.forEach((s,i)=>tx(c,s,cx+(R+18)*C(i*Math.PI/2),cy-(R+18)*S(i*Math.PI/2)+5,K.mut,'center',15,true));arrow(c,cx,cy,cx+R*C(a),cy-R*S(a),K.red,3);
+ tx(c,'multiply by j = turn a quarter circle',24,24,K.ink);tx(c,'j × j = −1: two quarter turns point backwards',24,H-12,K.blue,'left',13);};
+
+A['wrap:wheel']=(c,W,H,t)=>{const R=Math.min(H*.34,W*.25),cx=W/2,cy=H/2+10,step=(t*.06%1)*D,n=Math.floor(t*4),app=((step+Math.PI)%D)-Math.PI;c.strokeStyle=K.ink;c.lineWidth=2;c.beginPath();c.arc(cx,cy,R,0,D);c.stroke();
+ for(let j=5;j>=0;j--){const a=step*(n-j);dot(c,cx+R*.8*C(a),cy-R*.8*S(a),al(K.red,1-j*.15),j?4:8);}const a=step*n;c.strokeStyle=K.red;c.lineWidth=3;c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+R*.8*C(a),cy-R*.8*S(a));c.stroke();
+ tx(c,`real turn between pictures: ${(step/Math.PI).toFixed(2)}π`,24,24,K.ink);tx(c,`what the camera sees: ${(app/Math.PI).toFixed(2)}π ${Math.abs(app)<.15?'(looks frozen)':app<0?'(looks backwards!)':''}`,24,H-12,K.red,'left',14);};
+A['wrap:turn']=(c,W,H,t)=>{const o=pan(c,24,46,W-48,H-90,-.5,10.5,-1.3,1.3),sh=cyc(t,6)<.5;ln(c,o,v=>C(.3*Math.PI*v),-.5,10.5,al(K.blue,.7),1.8,400);if(!sh)ln(c,o,v=>C(2.3*Math.PI*v),-.5,10.5,K.red,1.6,1200);for(let n=0;n<=10;n++)dot(c,o.X(n),o.Y(C(.3*Math.PI*n)),K.ink,5);
+ tx(c,sh?'dots of a slow wave: speed 0.3π':'a wave one full turn faster (2.3π) hits the very same dots',24,28,sh?K.blue:K.red);tx(c,'with dots you cannot tell them apart',W-24,H-12,K.mut,'right');};
+
+A['impulse:sum']=(c,W,H,t)=>{const k=Math.floor(t/.5)%16-4,hh=(H-60)/2,o1=pan(c,24,32,W-48,hh-10,-4.5,10.5,0,1.3),o2=pan(c,24,48+hh,W-48,hh-10,-4.5,10.5,0,1.3);for(let n=-4;n<=10;n++){st(c,o1,n,n==0?1:0,n<=k?K.red:al(K.red,.3),3);}
+ for(let n=-4;n<=k;n++)st(c,o2,n,n>=0?1:0,n==k?K.blue:al(K.blue,.6),3.5);vline(c,o1,k,K.mut);tx(c,'one kick at n = 0',24,22,K.red);tx(c,`running total up to n = ${k}: ${k>=0?1:0}`,24,o2.y-6,K.blue);tx(c,'the total jumps to 1 and stays: the step',W-24,H-8,K.mut,'right',13);};
+A['impulse:sift']=(c,W,H,t)=>{const x=v=>1.2+.6*S(1.6*v)+.3*C(3*v),t0=-2.2+4.4*(.5-.5*C(t*.8)),o=pan(c,24,40,W-48,H-80,-3,3,0,2.4);ln(c,o,x,-3,3,K.ink,2.4);
+ arrow(c,o.X(t0),o.Y(0),o.X(t0),o.Y(x(t0)),K.red,3);dot(c,o.X(t0),o.Y(x(t0)),K.red,6);tx(c,'x(t) × kick at t₀ keeps only one value: x(t₀)',24,26,K.ink);tx(c,`t₀ = ${t0.toFixed(2)}   picked value = ${x(t0).toFixed(2)}`,W-24,H-12,K.red,'right');};
+
+const rows3=(c,W,H,n)=>{const hh=(H-30)/n;return[...Array(n)].map((_,i)=>[24+0,14+i*hh,hh]);};
+A['props:memory']=(c,W,H,t)=>{const k=Math.floor(t/.45)%14,R=rows3(c,W,H,3),lab=['input: one clap at n = 2','volume knob y = 2x: only right now','echo: still sounding after the clap'],sys=[n=>n==2?1:0,n=>n==2?2:0,n=>[1,.6,.36,.22,.13,.08][n-2]||0];
+ R.forEach(([x,y,h],i)=>{const o=pan(c,24,y+16,W-48,h-24,-.5,12.5,0,i==1?2.3:1.2);for(let n=0;n<=Math.min(k,12);n++)st(c,o,n,sys[i](n),i==0?K.red:K.blue,3);tx(c,lab[i],24,y+12,i==0?K.red:K.blue,'left',13);});};
+A['props:linear']=(c,W,H,t)=>{const sy=f=>n=>f(n)+.5*f(n-1),x1=n=>n==1?1:0,x2=n=>n==4?.6:n==5?.6:0,xs=n=>x1(n)+x2(n),R=rows3(c,W,H,3),lab=['x₁ in → y₁ out','x₂ in → y₂ out','x₁ + x₂ in → exactly y₁ + y₂ out'],ins=[x1,x2,xs],p=Math.min(1,cyc(t,5)*1.6);
+ R.forEach(([x,y,h],i)=>{const o=pan(c,24,y+16,W-48,h-24,-.5,8.5,0,1.7);for(let n=0;n<=8;n++){if(ins[i](n))st(c,o,n-.12,ins[i](n),K.red,3);const a=sy(x1)(n)*p,b=sy(x2)(n)*p;if(i!=1&&a)st(c,o,n+.12,a,K.blue,3);if(i==1&&b)st(c,o,n+.12,b,K.ink,3);if(i==2&&b){c.strokeStyle=K.ink;c.lineWidth=2;c.beginPath();c.moveTo(o.X(n+.12),o.Y(a));c.lineTo(o.X(n+.12),o.Y(a+b));c.stroke();dot(c,o.X(n+.12),o.Y(a+b),K.ink,3);}}
+  tx(c,lab[i],24,y+12,K.ink,'left',13);});tx(c,'red = input, blue/black = outputs',W-24,H-6,K.mut,'right',13);};
+A['props:ti']=(c,W,H,t)=>{const n0=[1,4,7][Math.floor(t/2.4)%3],h=[1,.6,.36,.2],hh=(H-60)/2,o1=pan(c,24,34,W-48,hh-10,-.5,12.5,0,1.3),o2=pan(c,24,50+hh,W-48,hh-10,-.5,12.5,0,1.3);st(c,o1,n0,1,K.red,4);h.forEach((v,j)=>st(c,o2,n0+j,v,K.blue,4));
+ tx(c,`clap at n = ${n0}`,24,24,K.red);tx(c,'the answer has the same shape, it just starts later',24,o2.y-4,K.blue);tx(c,'same today as tomorrow = time-invariant',W-24,H-8,K.mut,'right',13);};
+
+A['convsum:echo']=(c,W,H,t)=>{const h=[1,.6,.36,.2],cl=[[0,1],[3,.7]],p=Math.min(1,cyc(t,6)*1.5),q=ease((p-.4)/.5),R=rows3(c,W,H,3);
+ const o1=pan(c,24,R[0][1]+16,W-48,R[0][2]-24,-.5,8.5,0,1.2),o2=pan(c,24,R[1][1]+16,W-48,R[1][2]-24,-.5,8.5,0,1.2),o3=pan(c,24,R[2][1]+16,W-48,R[2][2]-24,-.5,8.5,0,1.5);
+ cl.forEach(([n,a])=>st(c,o1,n,a,K.red,4));cl.forEach(([n,a],i)=>h.forEach((v,j)=>{if(p>.15+i*.15)st(c,o2,n+j+(i?.12:-.12),a*v,i?K.blue:K.red,3);}));
+ for(let n=0;n<=8;n++){let s=0;cl.forEach(([m,a])=>{const j=n-m;if(j>=0&&j<4)s+=a*h[j];});if(s&&q>0)st(c,o3,n,s*q,K.ink,3.5);}
+ tx(c,'two claps of different strengths',24,R[0][1]+12,K.red,'left',13);tx(c,'each clap makes its own scaled echo',24,R[1][1]+12,K.blue,'left',13);tx(c,'what you hear = all echoes added',24,R[2][1]+12,K.ink,'left',13);};
+A['convsum:flip']=(c,W,H,t)=>{const h=[1,.6,.36],p=ease(.5-.5*C(t*1.2)),o=pan(c,24,46,W-48,H-90,-4.5,4.5,0,1.3);h.forEach((v,j)=>{const pos=j*(1-2*p);st(c,o,pos,v,K.blue,5);tx(c,`h[${j}]`,o.X(pos),o.Y(v)-12,K.blue,'center',13);});
+ for(let k=-4;k<=4;k++)tx(c,String(k),o.X(k),o.Y(0)+18,K.mut,'center',13);tx(c,p<.5?'echo pattern h[k]: loudest first':'flipped h[−k]: now it can slide along the input',24,28,K.ink);};
+
+A['stair:kick']=(c,W,H,t)=>{const f=v=>.6+.5*S(D*v*1.3)+.3*S(D*v*3.1+1),N=8,d=1/N,k=3,o=pan(c,24,40,W-48,H-78,0,1,0,1.6),p=ease(cyc(t,5)*1.6-.2);c.fillStyle=al(K.red,.15);
+ for(let j=0;j<N;j++)if(j!=k)c.fillRect(o.X(j*d),o.Y(f(j*d)),o.X(d)-o.X(0),o.Y(0)-o.Y(f(j*d)));ln(c,o,f,0,1,al(K.ink,.4),1.5);
+ const wd=d*(1-.92*p),ht=Math.min(1.55,f(k*d)*d/wd),cx=(k+.5)*d;c.fillStyle=al(K.red,.6);c.fillRect(o.X(cx-wd/2),o.Y(ht),o.X(wd)-o.X(0),o.Y(0)-o.Y(ht));
+ tx(c,'one block: thinner and taller, same area = a kick',24,26,K.ink);tx(c,`kick strength = height × width = ${(f(k*d)*d).toFixed(3)}`,W-24,H-12,K.red,'right');};
+
+A['convint:tea']=(c,W,H,t)=>{const p=cyc(t,5)*5,o=pan(c,24,46,W-48,H-90,-.5,4.5,0,1.3),h=v=>v>=0?E(-v/.6):0;arrow(c,o.X(0),o.Y(0),o.X(0),o.Y(1.2),K.red,3);ln(c,o,h,-.5,Math.max(-.49,p-.5),K.blue,2.8,400);
+ tx(c,'heat once (red kick): it warms at once, then cools slowly',24,28,K.ink);tx(c,'that cooling curve is the impulse response h(t)',W-24,H-12,K.blue,'right');};
+A['convint:flip']=(c,W,H,t)=>{const h=v=>v>=0?E(-v/.6):0,xr=v=>v>=0&&v<=1?1:0,ph=cyc(t,6)*6,o=pan(c,24,46,W-48,H-90,-2.5,3.5,0,1.3);ln(c,o,xr,-2.5,3.5,K.red,2.2,400);
+ if(ph<2){const s=1-2*ease(ph/1.6);ln(c,o,v=>h(v*s),-2.5,3.5,K.blue,2.4,500);tx(c,'step 1: flip the response back to front',24,28,K.ink);}
+ else{const sl=-1+(ph-2)/4*3.5;fill(c,o,v=>xr(v)*h(sl-v),-2.5,3.5,al(K.ink,.25),500);ln(c,o,v=>h(sl-v),-2.5,3.5,K.blue,2.4,500);let a=0;for(let i=0;i<400;i++){const v=(i+.5)/400;a+=h(sl-v)/400;}tx(c,'step 2: slide it; the shaded overlap is the output',24,28,K.ink);tx(c,`t = ${sl.toFixed(2)}   overlap area = ${a.toFixed(3)}`,W-24,H-12,K.ink,'right');}};
+
+A['fs:chord']=(c,W,H,t)=>{const ks=[1,3,5],n=4,hh=(H-20)/n,p=Math.min(3,Math.floor(cyc(t,6)*4.5));ks.forEach((k,i)=>{const o=pan(c,24,10+i*hh,W-48,hh-8,0,2,-1.2,1.2);ln(c,o,v=>S(D*k*v)/k,0,2,i<p?K.blue:al(K.blue,.25),2,400);tx(c,`note ${k}: sin(${k}ω₀t)/${k}`,W-24,i*hh+24,K.blue,'right',13);});
+ const o=pan(c,24,10+3*hh,W-48,hh-8,0,2,-1.4,1.4);ln(c,o,v=>{let s=0;for(let i=0;i<p;i++)s+=S(D*ks[i]*v)/ks[i];return s*4/Math.PI;},0,2,K.red,2.6,600);tx(c,`chord of ${p} note${p==1?'':'s'}: already looks squarer`,24,3*hh+26,K.red,'left',13);};
+A['fs:gibbs']=(c,W,H,t)=>{const Ks=[5,11,21,41,81],Kx=Ks[Math.floor(t/1.6)%5],ps=v=>{let s=0;for(let k=1;k<=Kx;k+=2)s+=4/(Math.PI*k)*S(D*k*v);return s;},o=pan(c,24,46,W-48,H-90,-.06,.25,-1.2,1.35);let mx=0;for(let i=0;i<2000;i++){const v=.25*i/2000;mx=Math.max(mx,ps(v));}
+ ln(c,o,v=>v<0?-1:1,-.06,.25,al(K.ink,.45),1.4,400,[5,4]);ln(c,o,ps,-.06,.25,K.red,2.4,900);c.strokeStyle=K.blue;c.setLineDash([3,3]);c.beginPath();c.moveTo(o.x,o.Y(mx));c.lineTo(o.x+o.w,o.Y(mx));c.stroke();c.setLineDash([]);
+ tx(c,`zoom at a jump, ${Kx} harmonics`,24,28,K.ink);tx(c,`peak ${mx.toFixed(3)}: still about 9% of the jump too high`,W-24,H-12,K.blue,'right');};
+
+const filt=(c,W,H,t,mode)=>{const comp=[[1,1],[3,.6],[7,.45],[11,.35]],wc=6.5+5.8*S(t*.6),lo=mode=='high'?wc:mode=='band'?wc-2.2:0,hi=mode=='high'?13:mode=='band'?wc+2.2:wc,hs=(H-60)*.4,o1=pan(c,24,34,W-48,hs,0,13,0,1.15),pass=k=>k>lo&&k<hi,L=Math.max(0,lo),R=Math.min(13,hi);
+ c.fillStyle=al(K.blue,.14);c.fillRect(o1.X(L),o1.y,o1.X(R)-o1.X(L),o1.h);c.strokeStyle=K.blue;c.lineWidth=2;c.beginPath();c.moveTo(o1.X(L),o1.Y(0));c.lineTo(o1.X(L),o1.Y(1.08));c.lineTo(o1.X(R),o1.Y(1.08));c.lineTo(o1.X(R),o1.Y(0));c.stroke();
+ for(const[k,a]of comp)st(c,o1,k,a,pass(k)?K.red:al(K.ink,.25),4);tx(c,{low:'lowpass: keeps the low notes',high:'highpass: keeps the high notes',band:'bandpass: keeps a middle range'}[mode],24,22,K.ink);
+ const o2=pan(c,24,54+hs+10,W-48,H-hs-90,0,D*1.5,-2.4,2.4),xin=v=>comp.reduce((s,[k,a])=>s+a*S(k*v),0),yo=v=>comp.reduce((s,[k,a])=>s+(pass(k)?a*S(k*v):0),0);
+ ln(c,o2,xin,0,D*1.5,al(K.ink,.3),1.4,700);ln(c,o2,yo,0,D*1.5,K.red,2.5,700);tx(c,'input faint, output red',W-24,H-10,K.mut,'right');};
+A.filter=(c,W,H,t)=>filt(c,W,H,t,'low');A['filter:high']=(c,W,H,t)=>filt(c,W,H,t,'high');A['filter:band']=(c,W,H,t)=>filt(c,W,H,t,'band');
+
+const mapD=(c,W,H,t,route)=>{const bw=Math.min(110,(W-80)/3.4),y1=H*.3,y2=H*.74,xs=[24+bw/2,W/2,W-24-bw/2],bh=44,lab1=['x(t)','h(t)','y(t)'],lab2=['X(jω)','H(jω)','Y(jω)'],dimT=route=='freq'?.3:1,dimF=route=='time'?.3:1;
+ const box=(x,y,s,col)=>{c.fillStyle=K.bg;c.strokeStyle=col;c.lineWidth=2;c.beginPath();c.roundRect(x-bw/2,y-bh/2,bw,bh,6);c.fill();c.stroke();tx(c,s,x,y+5,col,'center',15,true);};
+ c.lineWidth=1.5;[[y1,dimT],[y2,dimF]].forEach(([y,d])=>{c.strokeStyle=al(K.mut,d);c.beginPath();c.moveTo(xs[0]+bw/2,y);c.lineTo(xs[2]-bw/2,y);c.stroke();});
+ c.strokeStyle=al(K.mut,dimF);for(let i=0;i<3;i+=2){c.setLineDash([4,4]);c.beginPath();c.moveTo(xs[i],y1+bh/2);c.lineTo(xs[i],y2-bh/2);c.stroke();c.setLineDash([]);}
+ lab1.forEach((s,i)=>box(xs[i],y1,s,al(i==1?K.blue:K.red,dimT)));lab2.forEach((s,i)=>box(xs[i],y2,s,al(i==1?K.blue:K.red,dimF)));
+ tx(c,'convolve  *',(xs[0]+xs[1])/2+bw/4,y1-bh/2-8,al(K.ink,dimT),'center',14);tx(c,'multiply  ×',(xs[0]+xs[1])/2+bw/4,y2-bh/2-8,al(K.ink,dimF),'center',14);
+ tx(c,'Fourier',xs[0]+8,(y1+y2)/2+5,al(K.mut,dimF),'left',13);tx(c,'inverse',xs[2]-8,(y1+y2)/2+5,al(K.mut,dimF),'right',13);
+ const path=route=='time'?[[xs[0],y1],[xs[2],y1]]:[[xs[0],y1],[xs[0],y2],[xs[2],y2],[xs[2],y1]],sp=route=='time'?.12:.25,L=[];let tot=0;for(let i=0;i<path.length-1;i++){const l=Math.hypot(path[i+1][0]-path[i][0],path[i+1][1]-path[i][1]);L.push(l);tot+=l;}
+ let d=cyc(t*sp,1)*tot,i=0;while(i<L.length-1&&d>L[i]){d-=L[i];i++;}const a=path[i],b=path[i+1],q=d/L[i];dot(c,a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q,K.red,6);
+ if(route=='time')tx(c,'time view: work out every echo and add them (slow)',24,H-12,K.ink,'left',13);if(route=='freq')tx(c,'frequency view: split into notes, multiply, rebuild (fast)',24,H-12,K.ink,'left',13);};
+A.map=(c,W,H,t)=>mapD(c,W,H,t,'all');A['map:time']=(c,W,H,t)=>mapD(c,W,H,t,'time');A['map:freq']=(c,W,H,t)=>mapD(c,W,H,t,'freq');
+
+const orthM=(c,W,H,t,k)=>{const f=v=>S(D*v),pr=v=>S(D*k*v),pd=v=>f(v)*pr(v),p=Math.min(1,cyc(t,6)*1.3),hh=(H-60)/2,o1=pan(c,24,32,W-48,hh-8,0,1,-1.3,1.3),o2=pan(c,24,52+hh,W-48,hh-8,0,1,-1.2,1.2);
+ ln(c,o1,f,0,1,K.red,2.4);ln(c,o1,pr,0,1,K.blue,1.8,300,[6,4]);fill(c,o2,v=>Math.max(0,pd(v)),0,Math.max(p,.001),al(K.red,.4),300);fill(c,o2,v=>Math.min(0,pd(v)),0,Math.max(p,.001),al(K.blue,.4),300);ln(c,o2,pd,0,1,al(K.ink,.6),1.5);vline(c,o2,p,K.mut);
+ let a=0;for(let i=0;i<300;i++){const v=p*(i+.5)/300;a+=pd(v)*p/300;}tx(c,k==1?'test note = the note inside: they move together':'test note is twice as fast: they disagree half the time',24,22,K.ink,'left',W<520?13:14);tx(c,`running area = ${a.toFixed(3)}`,W-24,H-8,Math.abs(a)>.05?K.red:K.mut,'right',15);};
+A['ortho:match']=(c,W,H,t)=>orthM(c,W,H,t,1);A['ortho:miss']=(c,W,H,t)=>orthM(c,W,H,t,2);
+
+A['ft:wide']=(c,W,H,t)=>{const T1=.25+1.5*(.5-.5*C(t*.7)),hh=(H-60)*.38,o1=pan(c,24,30,W-48,hh,-3,3,0,1.3),o2=pan(c,24,58+hh,W-48,H-hh-90,-14,14,-1,3.6);c.fillStyle=al(K.red,.3);c.strokeStyle=K.red;c.lineWidth=2;c.fillRect(o1.X(-T1),o1.Y(1),o1.X(T1)-o1.X(-T1),o1.Y(0)-o1.Y(1));c.strokeRect(o1.X(-T1),o1.Y(1),o1.X(T1)-o1.X(-T1),o1.Y(0)-o1.Y(1));
+ ln(c,o2,v=>Math.abs(v)<1e-6?2*T1:2*S(v*T1)/v,-14,14,K.blue,2.4,800);tx(c,`pulse width ${(2*T1).toFixed(2)}`,24,20,K.red);tx(c,T1<.8?'short pulse → wide spectrum':'long pulse → narrow spectrum',W-24,H-10,K.blue,'right');};
+
+A['mod:carrier']=(c,W,H,t)=>{const s=v=>.8+.5*C(.7*v+t*.5)+.3*S(1.3*v),w0=6,R=rows3(c,W,H,3),fs=[s,v=>C(w0*v),v=>s(v)*C(w0*v)],lab=['voice: slow wave','carrier: fast steady wave','voice × carrier: the fast wave wears the voice as its outline'],cols=[K.ink,K.blue,K.red];
+ R.forEach(([x,y,h],i)=>{const o=pan(c,24,y+16,W-48,h-22,0,16,-1.8,1.8);if(i==2){ln(c,o,s,0,16,al(K.ink,.4),1.3,300,[5,4]);ln(c,o,v=>-s(v),0,16,al(K.ink,.4),1.3,300,[5,4]);}ln(c,o,fs[i],0,16,cols[i],i==2?1.6:2,900);tx(c,lab[i],24,y+12,cols[i],'left',13);});};
+A['mod:shift']=(c,W,H,t)=>{const w0=7*ease(cyc(t,5)*1.4),o=pan(c,24,46,W-48,H-90,-10,10,0,1.15),tri=(v,cx,a)=>Math.max(0,a*(1-Math.abs(v-cx)/1.5)),a=1-.5*Math.min(1,w0);
+ ln(c,o,v=>tri(v,0,1),-10,10,al(K.ink,.35),1.4,600,[4,4]);const g=v=>w0<.01?tri(v,0,1):tri(v,w0,.5)+tri(v,-w0,.5);fill(c,o,g,-10,10,al(K.blue,.3),800);ln(c,o,g,-10,10,K.blue,2.4,800);
+ tx(c,'the voice\'s recipe is picked up and moved to the carrier',24,28,K.ink);tx(c,`now centred at ±${w0.toFixed(1)}: same shape, half height each`,W-24,H-12,K.blue,'right');};
+
+A['dft:one']=(c,W,H,t)=>{const N=8,xf=u=>S(D*u)+.5*S(D*2*u+3*Math.PI/4),xn=[...Array(N)].map((_,n)=>xf(n/N)),m=cyc(t,10)<.5?1:3,k=Math.min(N-1,Math.floor(cyc(t,5)*5/.55)),pr=n=>S(D*m*n/N),hh=(H-60)/2;
+ const o1=pan(c,24,30,W-48,hh-8,-.4,7.6,-1.7,1.7),o2=pan(c,24,50+hh,W-48,hh-8,-.4,7.6,-1.6,1.6);ln(c,o1,v=>pr(v),-.4,7.6,al(K.blue,.7),1.5,300,[6,4]);for(let n=0;n<N;n++)st(c,o1,n,xn[n],K.red,3.5);
+ let s=0;for(let n=0;n<=k;n++){const v=xn[n]*pr(n);s+=v;st(c,o2,n,v,n==k?K.ink:al(K.ink,.5),3.5);}tx(c,`samples (red) × test sine with ${m} cycle${m>1?'s':''} (blue)`,24,20,K.ink);
+ tx(c,`running sum of products = ${s.toFixed(2)}${k==N-1?(Math.abs(s)>.1?'  → present!':'  → not there'):''}`,W-24,H-8,Math.abs(s)>.1&&k==N-1?K.red:K.mut,'right',15);};
+A['dft:mirror']=(c,W,H,t)=>{const v=[0,4,2,0,0,0,2,4],o=pan(c,24,40,W-48,H-90,-.6,7.6,0,5.2),bw=(o.X(1)-o.X(0))*.5,pair=Math.floor(t/1.5)%2==0?[1,7]:[2,6];v.forEach((m,i)=>{const on=pair.includes(i);c.fillStyle=on?K.red:al(K.ink,.4);c.fillRect(o.X(i)-bw/2,o.Y(m),bw,o.Y(0)-o.Y(m));tx(c,`${i}k`,o.X(i),H-34,K.mut,'center',13);});
+ const [a,b]=pair;c.strokeStyle=K.red;c.lineWidth=2;c.beginPath();c.moveTo(o.X(a),o.Y(v[a])-8);c.quadraticCurveTo((o.X(a)+o.X(b))/2,o.y-6,o.X(b),o.Y(v[b])-8);c.stroke();
+ tx(c,`bar ${a} and bar ${b} = 8 − ${a} are twins for real samples`,24,26,K.ink);tx(c,'only the left half is new information',W-24,H-10,K.mut,'right');};
+
+const leakX=(kc,w)=>{const N=64,xs=[...Array(N)].map((_,n)=>S(D*kc*n/N)*w(n));return[...Array(16)].map((_,m)=>{let re=0,im=0;for(let n=0;n<N;n++){re+=xs[n]*C(D*n*m/N);im-=xs[n]*S(D*n*m/N);}return Math.hypot(re,im)/32;});};
+A['leak:ruler']=(c,W,H,t)=>{const kc=3+(.5-.5*C(t*.7)),o=pan(c,24,60,W-48,H-110,-.6,9.6,0,1.1),bw=(o.X(1)-o.X(0))*.5,mg=leakX(kc,()=>1);c.strokeStyle=K.ink;c.lineWidth=1.5;c.beginPath();c.moveTo(o.x,44);c.lineTo(o.x+o.w,44);c.stroke();
+ for(let m=0;m<=9;m++){c.beginPath();c.moveTo(o.X(m),36);c.lineTo(o.X(m),52);c.stroke();}arrow(c,o.X(kc),20,o.X(kc),40,K.red,2.5);for(let m=0;m<=9;m++){c.fillStyle=Math.abs(m-kc)<.5?K.red:al(K.ink,.5);c.fillRect(o.X(m)-bw/2,o.Y(mg[m]),bw,o.Y(0)-o.Y(mg[m]));tx(c,String(m),o.X(m),H-30,K.mut,'center',13);}
+ tx(c,`note at ${kc.toFixed(2)}: ${Math.abs(kc-Math.round(kc))<.05?'on a mark → one clean bar':'between marks → spread over many bars'}`,24,H-8,K.ink,'left',14);};
+A['leak:click']=(c,W,H,t)=>{const kc=cyc(t,6)<.5?3:3.4,N=64,o=pan(c,24,44,W-48,H-84,0,3*N,-1.3,1.3);for(let r=0;r<3;r++){ln(c,o,v=>S(D*kc*(v-r*N)/N),r*N,(r+1)*N-1,r==1?K.red:al(K.red,.45),2,300);if(r){c.strokeStyle=K.rule;c.beginPath();c.moveTo(o.X(r*N),o.y);c.lineTo(o.X(r*N),o.y+o.h);c.stroke();}}
+ if(kc!==3)for(const r of[1,2]){c.strokeStyle=K.blue;c.lineWidth=2.5;c.beginPath();c.arc(o.X(r*N),o.Y(0)+(S(D*kc*(N-1)/N)>0?-o.h*.12:o.h*.12),16,0,D);c.stroke();}
+ tx(c,'the DFT treats your block as if it repeats forever',24,28,K.ink);tx(c,kc===3?'3 whole cycles: the copies join smoothly':'3.4 cycles: a sudden jump (a click) where copies join',W-24,H-12,kc===3?K.mut:K.blue,'right');};
+A['leak:fade']=(c,W,H,t)=>{const N=64,p=ease(.5-.5*C(t*.8)),w=n=>1-p+p*(.5-.5*C(D*n/N)),hh=(H-60)*.45,o1=pan(c,24,30,W-48,hh,-1,64,-1.15,1.15);ln(c,o1,w,0,63,K.blue,1.6,200);ln(c,o1,v=>-w(v),0,63,K.blue,1.6,200);for(let n=0;n<N;n++)st(c,o1,n,S(D*3.4*n/N)*w(n),K.red,2);
+ const mg=leakX(3.4,w),o2=pan(c,24,60+hh,W-48,H-hh-92,-.7,15.7,0,1.1),bw=(o2.X(1)-o2.X(0))*.6;mg.forEach((m,i)=>{c.fillStyle=al(K.ink,.6);c.fillRect(o2.X(i)-bw/2,o2.Y(m*(1+p)),bw,o2.Y(0)-o2.Y(m*(1+p)));});
+ tx(c,`fade-in/fade-out: ${Math.round(p*100)}% Hanning`,24,20,K.blue);tx(c,'no jump at the ends → far less spreading',W-24,H-8,K.mut,'right');};
+
+A['fir:spike']=(c,W,H,t)=>{const k=Math.floor(t/.5)%16,x=n=>n==4?10:0,y=n=>{let s=0;for(let j=0;j<5;j++)s+=x(n-j);return s/5;},hh=(H-60)/2,o1=pan(c,24,32,W-48,hh-10,-.5,14.5,0,11),o2=pan(c,24,50+hh,W-48,hh-10,-.5,14.5,0,11);
+ c.fillStyle=al(K.blue,.16);c.fillRect(o1.X(k-4.5),o1.y,o1.X(k+.5)-o1.X(k-4.5),o1.h);for(let n=0;n<15;n++)st(c,o1,n,x(n),K.red,3);for(let n=0;n<=k;n++)st(c,o2,n,y(n),K.blue,3);
+ tx(c,'one spike of 10 cars',24,22,K.red);tx(c,k>8?'out: five small values of 2, then nothing (finite!)':'out: the spike gets shared over 5 minutes',24,o2.y-4,K.blue);};
+A['fir:fast']=(c,W,H,t)=>{const avg=f=>n=>(f(n)+f(n-1)+f(n-2)+f(n-3)+f(n-4))/5,sl=n=>S(D*n/40+t),fa=n=>(Math.floor(n)%2?-1:1),hh=(H-60)/2,o1=pan(c,24,30,W-48,hh-8,-.5,40,-1.3,1.3),o2=pan(c,24,50+hh,W-48,hh-8,-.5,40,-1.3,1.3);
+ for(let n=0;n<40;n++){st(c,o1,n,sl(n),al(K.red,.45),2);st(c,o2,n,fa(n),al(K.red,.45),2);}ln(c,o1,avg(sl),4,40,K.blue,2.6,300);c.strokeStyle=K.blue;c.lineWidth=2.6;c.beginPath();for(let n=4;n<40;n++){const v=avg(fa)(n);n==4?c.moveTo(o2.X(n),o2.Y(v)):c.lineTo(o2.X(n),o2.Y(v));}c.stroke();
+ tx(c,'slow wave: the average follows it (passes)',24,20,K.blue,'left',13);tx(c,'fast up-down: the average is almost flat (blocked)',24,o2.y-4,K.blue,'left',13);};
+
+const keyM=(c,W,H,t,fix)=>{const bits=[1,0,1,1,0,0,1,0],M=['ASK: tall wave = 1, small wave = 0','FSK: fast wiggle = 1, slow wiggle = 0','PSK: normal = 1, upside down = 0'],mi=fix>=0?fix:Math.floor(t/5)%3,rev=Math.min(1,cyc(t,5)*5/3.5),nb=bits.length,hb=34;
+ const ob=pan(c,24,30,W-48,hb,0,nb,0,1.2,false);c.strokeStyle=K.ink;c.lineWidth=2;c.beginPath();for(let i=0;i<nb;i++){const y=ob.Y(bits[i]);i?c.lineTo(ob.X(i),y):c.moveTo(ob.X(i),y);c.lineTo(ob.X(i+1),y);}c.stroke();
+ for(let i=0;i<nb;i++){if(i)vline(c,{X:v=>ob.X(v),y:82,h:H-110},i,al(K.mut,.5));tx(c,String(bits[i]),ob.X(i+.5),ob.Y(.5)+5,K.mut,'center',13);}
+ const o=pan(c,24,82,W-48,H-110,0,nb,-1.3,1.3),sig=v=>{const b=bits[Math.min(nb-1,Math.floor(v))];return mi==0?(b?1:.2)*S(D*3*v):mi==1?S(D*(b?4:2)*v):S(D*3*v+(b?0:Math.PI));};
+ ln(c,o,sig,0,nb*rev,K.red,2.2,1200);tx(c,M[mi],24,20,K.red,'left',W<520?13:15);};
+A.keying=(c,W,H,t)=>keyM(c,W,H,t,-1);A['keying:ask']=(c,W,H,t)=>keyM(c,W,H,t,0);A['keying:fsk']=(c,W,H,t)=>keyM(c,W,H,t,1);A['keying:psk']=(c,W,H,t)=>keyM(c,W,H,t,2);
+
+const qamM=(c,W,H,t,q16,nz)=>{const L=q16?[-3,-1,1,3]:[-1,1],pts=[];for(const i of L)for(const q of L)pts.push([i,q]);const sc=Math.min(W,H*1.2)/(q16?9:5.5),cx=W/2,cy=H/2+6,r=rnd(7);
+ c.strokeStyle=K.rule;c.lineWidth=1;c.beginPath();c.moveTo(24,cy);c.lineTo(W-24,cy);c.moveTo(cx,24);c.lineTo(cx,H-10);c.stroke();tx(c,'I',W-24,cy-6,K.mut,'right');tx(c,'Q',cx+8,34,K.mut);let bad=0,all=0;
+ for(const[i,q]of pts){for(let k=0;k<(nz>.3?30:14);k++){const ni=i+(r()+r()-1)*nz,nq=q+(r()+r()-1)*nz,wrong=Math.abs(ni-i)>1||Math.abs(nq-q)>1;all++;if(wrong)bad++;c.fillStyle=wrong?K.red:al(K.blue,.35);c.beginPath();c.arc(cx+ni*sc,cy-nq*sc,wrong?2.4:1.6,0,D);c.fill();}c.fillStyle=K.blue;c.beginPath();c.arc(cx+i*sc,cy-q*sc,4,0,D);c.fill();}
+ if(nz<.4){const k=Math.floor(t/.9)%pts.length,[pi,pq]=pts[(k*7)%pts.length];arrow(c,cx,cy,cx+pi*sc,cy-pq*sc,K.red,2.6);const nb=q16?4:2,code=((k*7)%pts.length).toString(2).padStart(nb,'0');tx(c,`sending ${code}`,24,H-12,K.red);}
+ else tx(c,`red = landed nearer the wrong dot: ${Math.round(100*bad/all)}% mistakes`,24,H-12,K.red,'left',14);
+ tx(c,nz>=.4?'more noise: the clouds grow until they overlap':q16?'16-QAM: 16 dots, 4 bits each':'QPSK: 4 dots, 2 bits each',24,24,K.ink,'left',15);};
+A.qam=(c,W,H,t)=>qamM(c,W,H,t,Math.floor(t/8)%2==1,.275);A['qam:qpsk']=(c,W,H,t)=>qamM(c,W,H,t,false,.275);A['qam:q16']=(c,W,H,t)=>qamM(c,W,H,t,true,.275);A['qam:noise']=(c,W,H,t)=>qamM(c,W,H,t,true,.4+.9*(.5-.5*C(t*.6)));
+
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,items=[];
+const io=new IntersectionObserver(es=>{for(const e of es){const it=items.find(i=>i.cv===e.target);if(it)it.vis=e.isIntersecting;}},{rootMargin:'100px'});
+for(const cv of document.querySelectorAll('canvas[data-a]')){const fn=A[cv.dataset.a];if(!fn)continue;const it={cv,fn,vis:false,ctx:cv.getContext('2d'),mode:null,t0:0};items.push(it);io.observe(cv);}
+const t0=performance.now();
+function frame(now){const t=reduce?3.3:(now-t0)/1000,dpr=Math.min(2,window.devicePixelRatio||1);
+ for(const it of items){if(!it.vis&&!reduce)continue;const W=it.cv.clientWidth,H=it.cv.clientHeight;if(!W||!H)continue;if(it.cv.width!==Math.round(W*dpr)||it.cv.height!==Math.round(H*dpr)){it.cv.width=Math.round(W*dpr);it.cv.height=Math.round(H*dpr);}
+  const c=it.ctx;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);const f=it.mode?(A[it.cv.dataset.a+':'+it.mode]||it.fn):it.fn,tt=it.mode&&!reduce?Math.max(0,(now-it.t0)/1000):t;try{f(c,W,H,tt);}catch(e){console.error(it.cv.dataset.a,e);}}
+ if(!reduce)requestAnimationFrame(frame);}
+if(reduce){for(const it of items)it.vis=true;addEventListener('resize',()=>requestAnimationFrame(frame));setInterval(()=>requestAnimationFrame(frame),1500);}
+requestAnimationFrame(frame);
+document.addEventListener('click',e=>{const b=e.target.closest('.term');if(!b)return;const tp=b.closest('.tp'),cv=tp&&tp.querySelector('canvas'),it=items.find(i=>i.cv===cv);if(!it)return;
+ const m=b.dataset.m;it.mode=it.mode===m?null:m;it.t0=performance.now();tp.querySelectorAll('.term').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.m===it.mode)));
+ const r=cv.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight-80)cv.closest('.fig').scrollIntoView({block:'center',behavior:reduce?'auto':'smooth'});if(reduce)requestAnimationFrame(frame);});
+}
+</script>
+</body>
+</html>
